@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoxFlow TMS/LMS – Prototyp ověření TO-BE procesu a DMN (Ú5 / Ú6) | Jakub Kučera</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .nav-btn span {
+      white-space: nowrap;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast / Message Banner -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <path d="M12 3v18" />
+          <path d="M3 9h9" />
+          <path d="M12 15h9" />
+          <circle cx="8" cy="15" r="1" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <div class="font-bold text-sm text-slate-900 leading-tight">BoxFlow TO-BE</div>
+        <div class="text-[11px] text-slate-500 leading-tight">Ověření procesu Ú5 &amp; DMN</div>
+      </div>
+    </div>
+    <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" class="p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 active:bg-slate-100" aria-label="Otevřít menu">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </header>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileMenu()" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden"></div>
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Navigation Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <div class="overflow-y-auto flex-1">
+        <!-- Brand Logo -->
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Ikonka výdejního boxu">
+                <rect x="3" y="3" width="18" height="18" rx="2.5" />
+                <line x1="12" y1="3" x2="12" y2="21" />
+                <line x1="3" y1="9" x2="12" y2="9" />
+                <line x1="12" y1="15" x2="21" y2="15" />
+                <circle cx="7.5" cy="15" r="1.25" fill="currentColor" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-bold text-base text-slate-900 tracking-tight">BoxFlow <span class="text-blue-600">LMS/TMS</span></div>
+              <div class="text-xs text-slate-500">Prototyp TO-BE (Ú5 / Ú6)</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Active Parcel Selector -->
+        <div class="p-4 bg-slate-50/80 border-b border-slate-200/80">
+          <label for="sidebar-parcel-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+            Aktivní instance zásilky (parcelId)
+          </label>
+          <select id="sidebar-parcel-select" onchange="selectParcel(this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 shadow-xs focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"></select>
+          <div id="sidebar-parcel-meta" class="mt-2 flex items-center justify-between text-[11px] text-slate-500"></div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="p-3 space-y-1" aria-label="Hlavní navigace">
+          <div class="px-3 pt-1 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Role &amp; Kroky TO-BE (Ú5)
+          </div>
+
+          <button type="button" data-tab="recipient" onclick="setActiveTab('recipient')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 aspect-square rounded-full bg-amber-500 shrink-0"></span>
+              <span class="truncate">Příjemce zásilky (UC-01)</span>
+            </span>
+            <span id="badge-recipient" class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono whitespace-nowrap shrink-0">MF_1..8</span>
+          </button>
+
+          <button type="button" data-tab="lms_tms" onclick="setActiveTab('lms_tms')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 aspect-square rounded-full bg-blue-600 shrink-0"></span>
+              <span class="truncate">LMS &amp; TMS / DMN Engine</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-mono whitespace-nowrap shrink-0">REQ-01..05</span>
+          </button>
+
+          <button type="button" data-tab="dispatcher" onclick="setActiveTab('dispatcher')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 aspect-square rounded-full bg-rose-500 shrink-0"></span>
+              <span class="truncate">Operátor logistiky (UC-02/04)</span>
+            </span>
+            <span id="badge-claims" class="text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono whitespace-nowrap shrink-0">TMS/Rekl.</span>
+          </button>
+
+          <button type="button" data-tab="courier" onclick="setActiveTab('courier')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 aspect-square rounded-full bg-emerald-600 shrink-0"></span>
+              <span class="truncate">Kurýr v terénu (UC-02)</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-mono whitespace-nowrap shrink-0">Svoz</span>
+          </button>
+
+          <button type="button" data-tab="depot" onclick="setActiveTab('depot')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 aspect-square rounded-full bg-purple-600 shrink-0"></span>
+              <span class="truncate">Pracovník depa (UC-03)</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-purple-50 text-purple-700 font-mono whitespace-nowrap shrink-0">Sken/Depo</span>
+          </button>
+
+          <div class="px-3 pt-4 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            Ověření, BI &amp; Audit
+          </div>
+
+          <button type="button" data-tab="dmn_scenarios" onclick="setActiveTab('dmn_scenarios')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span class="truncate">DMN &amp; Scénáře ověření</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-800 font-mono whitespace-nowrap shrink-0">5 pravidel</span>
+          </button>
+
+          <button type="button" data-tab="bi_report" onclick="setActiveTab('bi_report')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h2v8H3v-8zm6-6h2v14H9V7zm6-4h2v18h-2V3zm6 12h2v6h-2v-6z" />
+              </svg>
+              <span class="truncate">BI Přehled rev. logistiky</span>
+            </span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-cyan-50 text-cyan-800 font-mono whitespace-nowrap shrink-0">REQ-F-09</span>
+          </button>
+
+          <button type="button" data-tab="audit" onclick="setActiveTab('audit')" class="nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left">
+            <span class="flex items-center gap-2.5">
+              <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Auditní log &amp; DB stav</span>
+            </span>
+            <span id="badge-audit-count" class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono whitespace-nowrap shrink-0">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer Actions -->
+      <div class="p-3 border-t border-slate-200 bg-slate-50 space-y-2">
+        <button type="button" onclick="openNewParcelModal()" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold shadow-xs transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Nová zásilka do boxu</span>
+        </button>
+        <button type="button" onclick="resetDemoData()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-medium transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Obnovit ukázková data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Context Bar -->
+      <div class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3.5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="flex flex-col items-start gap-1.5">
+              <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Pohled příjemce zásilky</h1>
+              <span id="active-parcel-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            </div>
+            <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">Interaktivní výzva po expiraci, volba v form_decision a ověření pravidel DMN / HTTP stavů.</p>
+          </div>
+
+          <!-- Quick Parcel Strip -->
+          <div id="active-parcel-summary" class="flex flex-wrap items-center gap-2 text-xs bg-slate-50 border border-slate-200/90 rounded-xl px-3 py-2"></div>
+        </div>
+      </div>
+
+      <!-- Dynamic Workspace Container -->
+      <div class="flex-1 px-4 sm:px-6 py-5 max-w-7xl w-full mx-auto space-y-6">
+        <div id="workspace-content"></div>
+
+        <!-- Always-visible compact Live Audit Trail Strip -->
+        <section id="quick-audit-section" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-4 py-3 bg-slate-50/90 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Poslední záznamy v auditním logu (REQ-NF-09)</h2>
+            </div>
+            <button type="button" onclick="setActiveTab('audit')" class="text-xs font-semibold text-blue-600 hover:text-blue-700">
+              Zobrazit celý log &amp; DB &rarr;
+            </button>
+          </div>
+          <div id="quick-audit-list" class="divide-y divide-slate-100 max-h-48 overflow-y-auto text-xs"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal: Nová zásilka do boxu -->
+  <div id="new-parcel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-slate-900">Uložit novou zásilku do boxu</h3>
+          <p class="text-xs text-slate-500">BPMN událost <span class="mono">Start_LMS_ParcelStored</span> • výchozí <span class="mono">extensionCount = 0</span></p>
+        </div>
+        <button type="button" onclick="closeNewParcelModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form onsubmit="createNewParcel(event)" class="p-5 space-y-4 text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Číslo zásilky (trackingNumber)</label>
+            <input id="np-tracking" type="text" required value="" placeholder="CZ-2026-9081" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Výdejní box (boxId)</label>
+            <select id="np-box" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-blue-500 focus:outline-none">
+              <option value="BOX-HK-01">BOX-HK-01 (Hradec Králové, Gočárova tř.)</option>
+              <option value="BOX-HK-04">BOX-HK-04 (Hradec Králové, Náměstí 5. května)</option>
+              <option value="BOX-PU-02">BOX-PU-02 (Pardubice, Masarykovo nám.)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Hmotnost zásilky (weightKg)</label>
+            <input id="np-weight" type="number" step="0.1" min="0.1" max="50" required value="3.5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono focus:border-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Objem zásilky (volumeCm3)</label>
+            <input id="np-volume" type="number" step="100" min="500" max="200000" required value="14000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm mono focus:border-blue-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 min-h-[2rem] flex items-center">
+              Příjemce (role / profil)
+            </label>
+            <input id="np-recipient" type="text" required value="Příjemce #104 (testovací profil)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 min-h-[2rem] flex items-center">
+              Požadavek znovudoručení (redeliveryRequested)
+            </label>
+            <select id="np-redelivery" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:border-blue-500 focus:outline-none">
+              <option value="true">Ano (true — při ok na depu znovudoručení)</option>
+              <option value="false">Ne (false — při ok na depu vrácení odesílateli)</option>
+            </select>
+          </div>
+        </div>
+        <div class="pt-4 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" onclick="closeNewParcelModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50">Zrušit</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs">Uložit do boxu (in_box)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONZISTENTNÍ DOMÉNOVÝ MODEL TO-BE BPMN + DMN + Ú5 + Ú6
+     * =========================================================================
+     * DMN tabulka: UrcitZpusobVyporadaniExpirace (Hit Policy: FIRST)
+     * Vstupy: reakcePrijemce ("Prodlouzit" | "Zamitnout" | "BezReakce" | "NeznamyStav"),
+     *         extensionCount (Integer, max povoleno = 2)
+     * Výstup: cilovaAkce ("ObnovitPIN" | "ZaraditKOdberu")
+     */
+
+    const DMN_RULES = [
+      {
+        ruleNo: 1,
+        reakcePrijemce: '"Prodlouzit"',
+        extensionCountCond: '< 2',
+        cilovaAkce: 'ObnovitPIN',
+        description: 'Příjemce včas potvrdil prodloužení a nepřekročil limit max. 2 prodloužení (extensionCount < 2). Obnoví se PIN, inkrementuje extensionCount o 1 a resetuje 48h časovač (Catch_LMS_StorageTimer / SF_Loop_Renewed).'
+      },
+      {
+        ruleNo: 2,
+        reakcePrijemce: '"Prodlouzit"',
+        extensionCountCond: '>= 2',
+        cilovaAkce: 'ZaraditKOdberu',
+        description: 'Příjemce požádal o prodloužení, ale již vyčerpal maximální limit 2 prodloužení (extensionCount >= 2). Zásilka jde ke svozu (MF_8).'
+      },
+      {
+        ruleNo: 3,
+        reakcePrijemce: '"Zamitnout"',
+        extensionCountCond: '—',
+        cilovaAkce: 'ZaraditKOdberu',
+        description: 'Příjemce výslovně odmítl prodloužení přes form_decision. Zásilka jde ke svozu (MF_8).'
+      },
+      {
+        ruleNo: 4,
+        reakcePrijemce: '"BezReakce"',
+        extensionCountCond: '—',
+        cilovaAkce: 'ZaraditKOdberu',
+        description: 'Vypršela 24h lhůta (Catch_IS_Timeout -> Task_IS_SetNoResponse -> reakcePrijemce = "BezReakce"). Zásilka jde ke svozu a odešle se MF_7_PickupQueued (BoundaryEvent_User_Queued).'
+      },
+      {
+        ruleNo: 5,
+        reakcePrijemce: '"NeznamyStav"',
+        extensionCountCond: '—',
+        cilovaAkce: 'ZaraditKOdberu',
+        description: 'Interní pojistné pravidlo pro neočekávaný vnitřní stav při vyhodnocování rozhodnutí (HTTP 401/409/422 řeší předřazená HTTP vrstva).'
+      }
+    ];
+
+    const VEHICLES = [
+      { id: 'VEH-01', plate: '5H2 8419', name: 'Dodávka L2H2 (č. 1)', maxWeightKg: 1200, maxVolumeCm3: 11000000 },
+      { id: 'VEH-02', plate: '6H9 3102', name: 'Dodávka L3H2 (č. 2)', maxWeightKg: 1450, maxVolumeCm3: 14000000 },
+      { id: 'VEH-03', plate: '4H1 0094', name: 'Malý svozový vůz (č. 3)', maxWeightKg: 450, maxVolumeCm3: 3200000 }
+    ];
+
+    const STATUS_META = {
+      in_box: { label: 'V boxu (in_box)', classes: 'bg-sky-100 text-sky-800 border border-sky-200' },
+      expired: { label: 'Expirovala (expired)', classes: 'bg-amber-100 text-amber-900 border border-amber-200' },
+      notified: { label: 'Výzva odeslána (notified)', classes: 'bg-yellow-100 text-yellow-900 border border-yellow-200' },
+      extended: { label: 'Prodlouženo (extended)', classes: 'bg-teal-100 text-teal-900 border border-teal-200' },
+      pending_pickup: { label: 'Čeká na svoz (pending_pickup)', classes: 'bg-orange-100 text-orange-900 border border-orange-200' },
+      in_transit: { label: 'Na cestě na depo (in_transit)', classes: 'bg-blue-100 text-blue-900 border border-blue-200' },
+      at_depot: { label: 'Na depu (at_depot)', classes: 'bg-purple-100 text-purple-900 border border-purple-200' },
+      redelivery: { label: 'Znovudoručení (redelivery)', classes: 'bg-emerald-100 text-emerald-900 border border-emerald-200' },
+      returned: { label: 'Vráceno odesílateli (returned)', classes: 'bg-slate-200 text-slate-800 border border-slate-300' },
+      claim_open: { label: 'Reklamace otevřena (claim_open)', classes: 'bg-rose-100 text-rose-900 border border-rose-200' },
+      claim_resolved: { label: 'Reklamace vyřízena (claim_resolved)', classes: 'bg-indigo-100 text-indigo-900 border border-indigo-200' },
+      cancelled: { label: 'Svoz zrušen (cancelled)', classes: 'bg-red-100 text-red-900 border border-red-200' }
+    };
+
+    function createInitialState() {
+      const now = '2026-12-17 19:50:00';
+      return {
+        activeTab: 'recipient',
+        selectedParcelId: 'PCL-2026-001',
+        webhookOutageSimulated: false,
+        pendingWebhookBatch: [],
+        lastWebhookBatchRunAt: '2026-12-17 19:00:00',
+        biLastRefreshedAt: '2026-12-17 19:50:00',
+        parcels: [
+          {
+            parcelId: 'PCL-2026-001',
+            trackingNumber: 'CZ-8841201',
+            status: 'notified',
+            boxId: 'BOX-HK-01',
+            recipientId: 'REC-101',
+            recipientLabel: 'Příjemce #101 (notifikace aktivní)',
+            preferredChannel: 'email',
+            expirationTimestamp: '2026-12-17 19:40:00',
+            pinLockedAt: '2026-12-17 19:40:05',
+            webhookSentAt: '2026-12-17 19:40:06',
+            notificationSentAt: '2026-12-17 19:40:12',
+            recipientDecision: null,
+            decisionTimestamp: null,
+            currentPinCode: null,
+            courierCode: null,
+            courierCodeExpiry: null,
+            extensionCount: 0,
+            depotId: null,
+            redeliveryRequested: true,
+            createdAt: '2026-12-15 19:40:00',
+            updatedAt: now,
+            weightKg: 2.4,
+            volumeCm3: 9600,
+            pinCode: '— (uzamčen)',
+            pinLocked: true,
+            storageTimerActive: false,
+            storageTimerCycle: 1,
+            storageTimerResetAt: null,
+            notificationSent: true,
+            tokenExpired: false,
+            decisionSubmitted: false,
+            lastDecisionCycle: null,
+            pickupQueuedNoticeSent: false,
+            pickupQueuedNoticeChannel: null,
+            pickupQueuedNoticeAt: null,
+            lastDmnRule: null,
+            lastDmnAction: null,
+            awaitingReplan: false,
+            routeId: null,
+            courierCodeUsed: false,
+            courierTaskAccepted: false,
+            depotReceipt: null,
+            claimId: null
+          },
+          {
+            parcelId: 'PCL-2026-002',
+            trackingNumber: 'CZ-8841202',
+            status: 'notified',
+            boxId: 'BOX-HK-04',
+            recipientId: 'REC-102',
+            recipientLabel: 'Příjemce #102 (již 2× prodlouženo)',
+            preferredChannel: 'sms',
+            expirationTimestamp: '2026-12-17 19:35:00',
+            pinLockedAt: '2026-12-17 19:35:04',
+            webhookSentAt: '2026-12-17 19:35:05',
+            notificationSentAt: '2026-12-17 19:35:10',
+            recipientDecision: null,
+            decisionTimestamp: null,
+            currentPinCode: null,
+            courierCode: null,
+            courierCodeExpiry: null,
+            extensionCount: 2,
+            depotId: null,
+            redeliveryRequested: false,
+            createdAt: '2026-12-11 19:35:00',
+            updatedAt: now,
+            weightKg: 4.1,
+            volumeCm3: 18500,
+            pinCode: '— (uzamčen)',
+            pinLocked: true,
+            storageTimerActive: false,
+            storageTimerCycle: 3,
+            storageTimerResetAt: '2026-12-15 19:35:00',
+            notificationSent: true,
+            tokenExpired: false,
+            decisionSubmitted: false,
+            lastDecisionCycle: null,
+            pickupQueuedNoticeSent: false,
+            pickupQueuedNoticeChannel: null,
+            pickupQueuedNoticeAt: null,
+            lastDmnRule: null,
+            lastDmnAction: null,
+            awaitingReplan: false,
+            routeId: null,
+            courierCodeUsed: false,
+            courierTaskAccepted: false,
+            depotReceipt: null,
+            claimId: null
+          },
+          {
+            parcelId: 'PCL-2026-003',
+            trackingNumber: 'CZ-8841203',
+            status: 'pending_pickup',
+            boxId: 'BOX-HK-01',
+            recipientId: 'REC-103',
+            recipientLabel: 'Příjemce #103 (odmítl prodloužení)',
+            preferredChannel: 'push',
+            expirationTimestamp: '2026-12-17 18:10:00',
+            pinLockedAt: '2026-12-17 18:10:03',
+            webhookSentAt: '2026-12-17 18:10:04',
+            notificationSentAt: '2026-12-17 18:10:09',
+            recipientDecision: 'Zamitnout',
+            decisionTimestamp: '2026-12-17 19:42:05',
+            currentPinCode: null,
+            courierCode: null,
+            courierCodeExpiry: null,
+            extensionCount: 1,
+            depotId: null,
+            redeliveryRequested: true,
+            createdAt: '2026-12-13 18:10:00',
+            updatedAt: now,
+            weightKg: 6.8,
+            volumeCm3: 32000,
+            pinCode: '— (zneplatněn)',
+            pinLocked: true,
+            storageTimerActive: false,
+            storageTimerCycle: 2,
+            storageTimerResetAt: '2026-12-15 18:10:00',
+            notificationSent: true,
+            tokenExpired: false,
+            decisionSubmitted: true,
+            lastDecisionCycle: 1,
+            pickupQueuedNoticeSent: false,
+            pickupQueuedNoticeChannel: null,
+            pickupQueuedNoticeAt: null,
+            lastDmnRule: 3,
+            lastDmnAction: 'ZaraditKOdberu',
+            awaitingReplan: false,
+            routeId: null,
+            courierCodeUsed: false,
+            courierTaskAccepted: false,
+            depotReceipt: null,
+            claimId: null
+          },
+          {
+            parcelId: 'PCL-2026-004',
+            trackingNumber: 'CZ-8841204',
+            status: 'in_transit',
+            boxId: 'BOX-PU-02',
+            recipientId: 'REC-104',
+            recipientLabel: 'Příjemce #104 (svezeno na depo)',
+            preferredChannel: 'email',
+            expirationTimestamp: '2026-12-16 14:00:00',
+            pinLockedAt: '2026-12-16 14:00:02',
+            webhookSentAt: '2026-12-16 14:00:04',
+            notificationSentAt: '2026-12-16 14:00:11',
+            recipientDecision: 'BezReakce',
+            decisionTimestamp: '2026-12-17 14:00:00',
+            currentPinCode: null,
+            courierCode: '774192',
+            courierCodeExpiry: '2026-12-18 23:59:59',
+            extensionCount: 0,
+            depotId: null,
+            redeliveryRequested: true,
+            createdAt: '2026-12-14 14:00:00',
+            updatedAt: now,
+            weightKg: 5.2,
+            volumeCm3: 24000,
+            pinCode: '— (zneplatněn)',
+            pinLocked: true,
+            storageTimerActive: false,
+            storageTimerCycle: 1,
+            storageTimerResetAt: null,
+            notificationSent: true,
+            tokenExpired: true,
+            decisionSubmitted: false,
+            lastDecisionCycle: null,
+            pickupQueuedNoticeSent: true,
+            pickupQueuedNoticeChannel: 'email',
+            pickupQueuedNoticeAt: '2026-12-17 14:00:02',
+            lastDmnRule: 4,
+            lastDmnAction: 'ZaraditKOdberu',
+            awaitingReplan: false,
+            routeId: 'RT-2026-10',
+            courierCodeUsed: true,
+            courierTaskAccepted: true,
+            depotReceipt: null,
+            claimId: null
+          }
+        ],
+        routes: [
+          {
+            routeId: 'RT-2026-10',
+            vehicleId: 'VEH-01',
+            plannedDate: '2026-12-18',
+            status: 'in_progress',
+            parcelIds: ['PCL-2026-004'],
+            totalWeightKg: 5.2,
+            totalVolumeCm3: 24000,
+            courierCodeIssued: true
+          }
+        ],
+        claims: [],
+        auditLog: [
+          {
+            id: 'AUD-1',
+            timestamp: '2026-12-17 19:40:12',
+            userId: 'SYS-LMS-01',
+            parcelId: 'PCL-2026-001',
+            action: 'Expirace 48h úložní doby (cyklus #1), uzamčen PIN, odeslán webhook -> expirace zapsána v TMS',
+            bpmnRef: 'Catch_LMS_StorageTimer -> Task_LMS_LockAndDetect -> Task_LMS_SendWebhook -> Task_IS_RegisterExpiration',
+            statusChange: 'in_box -> expired -> notified'
+          },
+          {
+            id: 'AUD-2',
+            timestamp: '2026-12-17 19:42:05',
+            userId: 'SYS-DMN-ENGINE',
+            parcelId: 'PCL-2026-003',
+            action: 'DMN Pravidlo 3 (reakcePrijemce="Zamitnout") -> cilovaAkce="ZaraditKOdberu", odesláno MF_8',
+            bpmnRef: 'Task_IS_EvaluateDMN -> GW_IS_ExtendDecision -> Task_IS_MarkForPickup -> MF_8_PickupQueuedConfirm',
+            statusChange: 'notified -> pending_pickup'
+          },
+          {
+            id: 'AUD-3',
+            timestamp: '2026-12-17 19:45:30',
+            userId: 'COURIER-07',
+            parcelId: 'PCL-2026-004',
+            action: 'Naplánována trasa RT-2026-10, vydán kód 774192, potvrzena kapacita, vyjmuto a naskenováno do TMS',
+            bpmnRef: 'Sub_Disp_PlanRoute -> Task_LMS_GenerateCourierCode -> Task_Cour_ScanPickup -> Task_Cour_Transport',
+            statusChange: 'pending_pickup -> in_transit'
+          }
+        ],
+        nextAuditId: 4
+      };
+    }
+
+    let state = createInitialState();
+
+    // =========================================================================
+    // POMOCNÉ FUNKCE & AUDIT LOG & NOTIFIKACE
+    // =========================================================================
+
+    function hashPinForDisplay(pin) {
+      if (!pin || String(pin).startsWith('—')) return null;
+      const s = String(pin);
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'sha256:' + (h >>> 0).toString(16).padStart(8, '0') + '...';
+    }
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function parseTimestampToMs(ts) {
+      if (!ts) return null;
+      const normalized = String(ts).trim().replace(' ', 'T');
+      const parsed = Date.parse(normalized);
+      return Number.isNaN(parsed) ? null : parsed;
+    }
+
+    function addAudit(userId, parcelId, action, bpmnRef, statusChange) {
+      state.auditLog.unshift({
+        id: `AUD-${state.nextAuditId++}`,
+        timestamp: nowFormatted(),
+        userId,
+        parcelId: parcelId || 'GLOBAL',
+        action,
+        bpmnRef: bpmnRef || '—',
+        statusChange: statusChange || '—'
+      });
+    }
+
+    function showToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        warning: 'bg-amber-900 text-white border-amber-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      const el = document.createElement('div');
+      el.id = id;
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 shadow-lg transition-all duration-200 ${styles[type] || styles.info}`;
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold tracking-wide">${escapeHtml(title)}</div>
+            <div class="text-xs text-slate-200 mt-0.5 leading-relaxed">${escapeHtml(message)}</div>
+          </div>
+          <button type="button" onclick="dismissToast('${id}')" class="text-slate-300 hover:text-white text-xs font-bold px-1">✕</button>
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => dismissToast(id), 5500);
+    }
+
+    function dismissToast(id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getSelectedParcel() {
+      return state.parcels.find((p) => p.parcelId === state.selectedParcelId) || state.parcels[0];
+    }
+
+    function selectParcel(parcelId) {
+      state.selectedParcelId = parcelId;
+      renderAll();
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      closeMobileMenuOnMobile();
+      renderAll();
+    }
+
+    function toggleMobileMenu() {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const isClosed = sidebar.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function closeMobileMenuOnMobile() {
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('mobile-backdrop').classList.add('hidden');
+      }
+    }
+
+    function resetDemoData() {
+      state = createInitialState();
+      addAudit('SYSTEM', 'ALL', 'Obnovena výchozí ukázková data prototypu TO-BE / Ú5 / Ú6', 'Reset', 'Demo stav obnoven');
+      showToast('Ukázková data obnovena', 'Všechny zásilky, trasy, reklamace, BI data a auditní log byly vráceny do výchozího stavu.', 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // JÁDRO DMN TABULKY: UrcitZpusobVyporadaniExpirace (Hit Policy: FIRST)
+    // =========================================================================
+    function evaluateDmnTable(reakcePrijemce, extensionCount) {
+      if (reakcePrijemce === 'Prodlouzit' && extensionCount < 2) {
+        return { ruleNo: 1, cilovaAkce: 'ObnovitPIN', reason: 'Pravidlo 1: reakcePrijemce="Prodlouzit" a extensionCount < 2' };
+      }
+      if (reakcePrijemce === 'Prodlouzit' && extensionCount >= 2) {
+        return { ruleNo: 2, cilovaAkce: 'ZaraditKOdberu', reason: 'Pravidlo 2: reakcePrijemce="Prodlouzit", ale vyčerpán limit extensionCount >= 2' };
+      }
+      if (reakcePrijemce === 'Zamitnout') {
+        return { ruleNo: 3, cilovaAkce: 'ZaraditKOdberu', reason: 'Pravidlo 3: reakcePrijemce="Zamitnout"' };
+      }
+      if (reakcePrijemce === 'BezReakce') {
+        return { ruleNo: 4, cilovaAkce: 'ZaraditKOdberu', reason: 'Pravidlo 4: reakcePrijemce="BezReakce" (24h timeout)' };
+      }
+      return { ruleNo: 5, cilovaAkce: 'ZaraditKOdberu', reason: 'Pravidlo 5 (interní pojistka): reakcePrijemce="NeznamyStav"' };
+    }
+
+    function applyDmnOutcomeToParcel(parcel, reakcePrijemce, isFromTimeout = false) {
+      const prevStatus = parcel.status;
+      const dmnResult = evaluateDmnTable(reakcePrijemce, parcel.extensionCount);
+      const ts = nowFormatted();
+      parcel.recipientDecision = reakcePrijemce;
+      parcel.decisionTimestamp = ts;
+      parcel.lastDmnRule = dmnResult.ruleNo;
+      parcel.lastDmnAction = dmnResult.cilovaAkce;
+      parcel.updatedAt = ts;
+
+      if (dmnResult.cilovaAkce === 'ObnovitPIN') {
+        parcel.extensionCount += 1;
+        parcel.status = 'extended';
+        parcel.pinCode = String(Math.floor(1000 + Math.random() * 9000));
+        parcel.currentPinCode = hashPinForDisplay(parcel.pinCode);
+        parcel.pinLocked = false;
+        parcel.pinLockedAt = null;
+        parcel.expirationTimestamp = new Date(Date.now() + 48 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19);
+        parcel.storageTimerActive = true;
+        parcel.storageTimerCycle = (parcel.storageTimerCycle || 1) + 1;
+        parcel.storageTimerResetAt = ts;
+        parcel.tokenExpired = false;
+        parcel.decisionSubmitted = true;
+        parcel.lastDecisionCycle = parcel.storageTimerCycle;
+
+        addAudit(
+          'SYS-TMS-DMN',
+          parcel.parcelId,
+          `${dmnResult.reason} => cilovaAkce="ObnovitPIN". Uložena lhůta (extensionCount=${parcel.extensionCount}), atomicky zneplatněn předchozí PIN a vydán nový PIN (${parcel.pinCode}), resetován 48h časovač Catch_LMS_StorageTimer (SF_Loop_Renewed -> cyklus #${parcel.storageTimerCycle}) a odesláno MF_3.`,
+          'Task_IS_EvaluateDMN -> GW_IS_ExtendDecision (Ano) -> Task_IS_UpdateStorageRecord -> Task_LMS_RenewPin -> Throw_LMS_Extended (MF_3) -> SF_Loop_Renewed -> Catch_LMS_StorageTimer',
+          `${prevStatus} -> extended (48h timer reset #${parcel.storageTimerCycle})`
+        );
+        showToast(
+          `DMN Pravidlo ${dmnResult.ruleNo}: ObnovitPIN`,
+          `Zásilka ${parcel.trackingNumber} prodloužena (${parcel.extensionCount}/2), nový PIN: ${parcel.pinCode}, 48h časovač resetován (cyklus #${parcel.storageTimerCycle}, MF_3).`,
+          'success'
+        );
+      } else {
+        parcel.status = 'pending_pickup';
+        parcel.pinCode = '— (zneplatněn)';
+        parcel.currentPinCode = null;
+        parcel.pinLocked = true;
+        parcel.storageTimerActive = false;
+
+        if (isFromTimeout) {
+          parcel.tokenExpired = true;
+          parcel.pickupQueuedNoticeSent = true;
+          parcel.pickupQueuedNoticeChannel = parcel.preferredChannel || 'email';
+          parcel.pickupQueuedNoticeAt = ts;
+
+          addAudit(
+            'SYS-TMS-TIMEOUT',
+            parcel.parcelId,
+            `Vypršela 24h lhůta (Catch_IS_Timeout -> reakcePrijemce="BezReakce"). ${dmnResult.reason} => ZaraditKOdberu, zařazeno do seznamu expirací, odesláno MF_7_PickupQueued (BoundaryEvent_User_Queued / GW_IS_Reacted).`,
+            'Catch_IS_Timeout -> Task_IS_SetNoResponse -> Task_IS_EvaluateDMN -> Task_IS_MarkForPickup -> GW_IS_Reacted (Ne) -> MF_7_PickupQueued (BoundaryEvent_User_Queued)',
+            `${prevStatus} -> pending_pickup (MF_7 odesláno)`
+          );
+          showToast(
+            `Timeout 24h -> DMN Pravidlo ${dmnResult.ruleNo}`,
+            `Zásilka ${parcel.trackingNumber} zařazena ke svozu (pending_pickup), příjemce informován přes MF_7_PickupQueued.`,
+            'warning'
+          );
+        } else {
+          parcel.decisionSubmitted = true;
+          parcel.lastDecisionCycle = parcel.storageTimerCycle || 1;
+          addAudit(
+            'SYS-TMS-DMN',
+            parcel.parcelId,
+            `${dmnResult.reason} => cilovaAkce="ZaraditKOdberu". Zásilka zařazena ke svozu (DataObj_ExpiredList), odesláno potvrzení MF_8. Kurýrský kód bude vydán až po naplánování trasy.`,
+            'Task_IS_EvaluateDMN -> GW_IS_ExtendDecision (Ne) -> Task_IS_MarkForPickup -> GW_IS_Reacted (Ano) -> MF_8_PickupQueuedConfirm',
+            `${prevStatus} -> pending_pickup`
+          );
+          showToast(
+            `DMN Pravidlo ${dmnResult.ruleNo}: ZaraditKOdberu`,
+            `Zásilka ${parcel.trackingNumber} zařazena ke svozu (pending_pickup), příjemce informován přes MF_8.`,
+            'info'
+          );
+        }
+      }
+    }
+
+    // =========================================================================
+    // AKCE: LMS & TMS (REQ-F-01 až REQ-F-04 + REQ-NF-05 HODINOVÝ FALLBACK)
+    // =========================================================================
+    function toggleWebhookOutageSimulation() {
+      state.webhookOutageSimulated = !state.webhookOutageSimulated;
+      addAudit(
+        'SYS-LMS-WEBHOOK',
+        'GLOBAL',
+        state.webhookOutageSimulated
+          ? 'Aktivována simulace výpadku REST webhooku (HTTP 503 / timeout): nové expirace půjdou do hodinového dávkového fallbacku (REQ-NF-05, max. prodleva <= 1 h).'
+          : 'Simulace výpadku REST webhooku vypnuta: přímý REST webhook (<= 60 s) je opět dostupný.',
+        'Task_LMS_SendWebhook [REQ-NF-05]',
+        state.webhookOutageSimulated ? 'WEBHOOK OUTAGE ON' : 'WEBHOOK ONLINE'
+      );
+      showToast(
+        state.webhookOutageSimulated ? 'Výpadek webhooku aktivní (REQ-NF-05)' : 'REST webhook obnoven',
+        state.webhookOutageSimulated
+          ? 'Nové expirace budou zařazeny do hodinové dávky místo okamžitého webhooku.'
+          : 'Nové expirace budou doručeny přímo přes REST webhook (<= 60 s).',
+        state.webhookOutageSimulated ? 'warning' : 'success'
+      );
+      renderAll();
+    }
+
+    function runHourlyWebhookFallbackBatch() {
+      if (state.pendingWebhookBatch.length === 0) {
+        showToast('Hodinová dávka je prázdná', 'Žádná expirace nečeká na hodinový dávkový přenos (REQ-NF-05).', 'info');
+        return;
+      }
+
+      const batchItems = [...state.pendingWebhookBatch];
+      state.pendingWebhookBatch = [];
+      state.lastWebhookBatchRunAt = nowFormatted();
+
+      batchItems.forEach((item) => {
+        const p = state.parcels.find((x) => x.parcelId === item.parcelId);
+        if (!p) return;
+        const ts = nowFormatted();
+        p.webhookSentAt = ts;
+        p.notificationSent = true;
+        p.notificationSentAt = ts;
+        p.status = 'notified';
+        p.updatedAt = ts;
+
+        addAudit(
+          'SYS-LMS-BATCH-1H',
+          p.parcelId,
+          `Hodinový dávkový fallback (REQ-NF-05, prodleva <= 1 h) doručil expirační událost ${item.eventId} do TMS -> zapsána expirace a odeslána výzva MF_1_NotifyUser.`,
+          'Task_LMS_SendWebhook [Hourly Fallback REQ-NF-05] -> Task_IS_RegisterExpiration -> Task_IS_NotifyUser (MF_1)',
+          'expired -> notified'
+        );
+      });
+
+      showToast(
+        'Hodinová dávka zpracována (REQ-NF-05)',
+        `Doručeno ${batchItems.length} odložených expiračních událostí do TMS a odeslány výzvy příjemcům (MF_1).`,
+        'success'
+      );
+      renderAll();
+    }
+
+    function canTriggerStorageExpiration(p) {
+      if (!p) return false;
+      if (p.status === 'in_box' || p.status === 'extended') return true;
+      if (p.status === 'expired' && state.webhookOutageSimulated) return true;
+      return false;
+    }
+
+    function simulateStorageTimerExpired(parcelId, options = {}) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+
+      if (!options.force && !canTriggerStorageExpiration(p)) {
+        showToast(
+          '48h časovač není aktivní',
+          `Zásilka ${p.trackingNumber} je ve stavu "${p.status}". Expirace 48h platí pro zásilky v boxu (in_box) nebo s prodlouženou lhůtou a aktivním 48h časovačem (extended).`,
+          'warning'
+        );
+        return;
+      }
+
+      const prev = p.status;
+      const cycleNum = p.storageTimerCycle || 1;
+      const wasExtended = prev === 'extended';
+      const ts = nowFormatted();
+      p.expirationTimestamp = ts;
+      p.pinLocked = true;
+      p.pinLockedAt = ts;
+      p.pinCode = '— (uzamčen)';
+      p.currentPinCode = null;
+      p.storageTimerActive = false;
+      p.status = 'expired';
+      p.decisionSubmitted = false;
+      p.recipientDecision = null;
+      p.decisionTimestamp = null;
+      p.tokenExpired = false;
+      p.pickupQueuedNoticeSent = false;
+      p.pickupQueuedNoticeChannel = null;
+      p.pickupQueuedNoticeAt = null;
+      p.awaitingReplan = false;
+      p.updatedAt = ts;
+
+      addAudit(
+        'SYS-LMS-01',
+        p.parcelId,
+        wasExtended
+          ? `Uplynula nová 48h úložní doba po prodloužení (cyklus #${cycleNum}, extensionCount=${p.extensionCount}/2) -> uzamčen obnovený PIN a spuštěn přenos nové expirační události.`
+          : `Uplynula 48h úložní doba (cyklus #${cycleNum}) -> uzamčen PIN (Task_LMS_LockAndDetect) -> spuštěn přenos expirační události (Task_LMS_SendWebhook).`,
+        'Catch_LMS_StorageTimer -> Task_LMS_LockAndDetect -> Task_LMS_SendWebhook',
+        `${prev} -> expired (nový expirační cyklus #${cycleNum}, decisionSubmitted=false)`
+      );
+
+      if (state.webhookOutageSimulated) {
+        const eventId = `EVT-${Date.now().toString().slice(-6)}`;
+        state.pendingWebhookBatch.push({
+          eventId,
+          parcelId: p.parcelId,
+          trackingNumber: p.trackingNumber,
+          boxId: p.boxId,
+          queuedAt: ts,
+          reason: 'HTTP 503 / Webhook timeout (simulovaný výpadek)'
+        });
+
+        addAudit(
+          'SYS-LMS-WEBHOOK',
+          p.parcelId,
+          `REST webhook selhal (simulovaný výpadek). Událost ${eventId} zařazena do hodinového dávkového fallbacku (REQ-NF-05, max. prodleva <= 1 h). Zásilka čeká na dávku.`,
+          'Task_LMS_SendWebhook [Webhook Failed -> Queue Hourly Batch REQ-NF-05]',
+          'expired (čeká na hodinovou dávku)'
+        );
+        showToast(
+          'Webhook selhal -> Hodinový fallback (REQ-NF-05)',
+          `Expirace u ${p.trackingNumber} zařazena do hodinové dávky (ve frontě: ${state.pendingWebhookBatch.length}). Výzva MF_1 půjde po zpracování dávky.`,
+          'warning'
+        );
+        renderAll();
+        return;
+      }
+
+      p.webhookSentAt = ts;
+      addAudit(
+        'SYS-LMS-01',
+        p.parcelId,
+        'REST webhook POST /api/v1/expiration-events (<= 60 s) úspěšně zpracován -> zapsána nová expirace v TMS.',
+        'Task_LMS_SendWebhook -> Task_IS_RegisterExpiration',
+        'expired'
+      );
+
+      p.notificationSent = true;
+      p.notificationSentAt = nowFormatted();
+      p.status = 'notified';
+      addAudit(
+        'SYS-TMS-NOTIFY',
+        p.parcelId,
+        `Odeslána výzva příjemci (kanál: ${p.preferredChannel}, token platný [0; 24h) pro cyklus #${cycleNum}) přes MF_1_NotifyUser.`,
+        'Task_IS_NotifyUser -> MF_1_NotifyUser -> Start_User_Notified',
+        'expired -> notified'
+      );
+
+      showToast(
+        wasExtended ? 'Prodloužených 48 h vypršelo -> nová výzva' : 'Expirace 48h & notifikace',
+        `PIN uzamčen, webhook zpracován a odeslána nová výzva příjemci pro ${p.trackingNumber} (cyklus #${cycleNum}).`,
+        'info'
+      );
+      renderAll();
+    }
+
+    function runInternalFallbackDmn(parcelId) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+      applyDmnOutcomeToParcel(p, 'NeznamyStav', false);
+      renderAll();
+    }
+
+    // =========================================================================
+    // AKCE: PŘÍJEMCE ZÁSILKY (UC-01 / form_decision / HTTP 401 -> 409 -> 422)
+    // =========================================================================
+    function submitRecipientDecision(parcelId, choice) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+
+      if (p.tokenExpired) {
+        addAudit(
+          'HTTP-GATEWAY',
+          p.parcelId,
+          'HTTP 401 Unauthorized: Token vypršel (>= 24:00:00) nebo je neplatný. Požadavek odmítnut na HTTP vrstvě.',
+          'POST /api/v1/expiration-decisions/{parcelId} [HTTP 401]',
+          `${p.status} (nezměněno)`
+        );
+        showToast('HTTP 401 Unauthorized', 'Token vypršel v 24:00:00 nebo je neplatný. Zásilka čeká na 24h timeout (Catch_IS_Timeout).', 'error');
+        renderAll();
+        return;
+      }
+
+      if (p.decisionSubmitted) {
+        addAudit(
+          'HTTP-GATEWAY',
+          p.parcelId,
+          `HTTP 409 Conflict: Rozhodnutí příjemce (${p.recipientDecision}) již bylo pro aktuální expirační cyklus #${p.lastDecisionCycle || p.storageTimerCycle || 1} zaznamenáno.`,
+          'POST /api/v1/expiration-decisions/{parcelId} [HTTP 409]',
+          `${p.status} (nezměněno)`
+        );
+        showToast('HTTP 409 Conflict', 'Rozhodnutí pro tuto zásilku již bylo v aktuálním expiračním cyklu zaznamenáno.', 'warning');
+        renderAll();
+        return;
+      }
+
+      if (choice !== 'extend' && choice !== 'reject') {
+        addAudit(
+          'HTTP-GATEWAY',
+          p.parcelId,
+          `HTTP 422 Unprocessable Entity: Neplatný formát vstupu "${choice}". Zásilka dál čeká na platnou volbu nebo timeout.`,
+          'POST /api/v1/expiration-decisions/{parcelId} [HTTP 422]',
+          `${p.status} (nezměněno)`
+        );
+        showToast('HTTP 422 Unprocessable Entity', 'Neplatný formát vstupu. Zásilka dál čeká na platnou volbu nebo timeout.', 'error');
+        renderAll();
+        return;
+      }
+
+      const reakcePrijemce = choice === 'extend' ? 'Prodlouzit' : 'Zamitnout';
+      addAudit(
+        'RECIPIENT-UI',
+        p.parcelId,
+        `Formulář form_decision odeslal decision="${choice}" (reakcePrijemce="${reakcePrijemce}") -> MF_2_UserDecision -> Catch_IS_UserResponse.`,
+        'Task_User_Decide -> Task_User_SubmitChoice -> MF_2_UserDecision -> Catch_IS_UserResponse',
+        `${p.status} -> vyhodnocení DMN`
+      );
+
+      applyDmnOutcomeToParcel(p, reakcePrijemce, false);
+      renderAll();
+    }
+
+    function simulate24hTimeout(parcelId) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+      if (p.status !== 'notified') {
+        showToast(
+          'Timeout 24h nelze uplatnit',
+          `Zásilka ${p.trackingNumber} není ve stavu čekání na reakci příjemce (aktuální stav: ${p.status}).`,
+          'warning'
+        );
+        return;
+      }
+      if (p.decisionSubmitted) {
+        showToast(
+          'Rozhodnutí již odesláno',
+          `U zásilky ${p.trackingNumber} již příjemce v tomto cyklu rozhodl (${p.recipientDecision}). Pro testování nové expirace použijte obnovený 48h časovač.`,
+          'info'
+        );
+        return;
+      }
+      p.tokenExpired = true;
+      addAudit(
+        'TIMER-24H',
+        p.parcelId,
+        'Uplynula 24h lhůta bez reakce příjemce (Catch_IS_Timeout). Token zneplatněn, nastavena výchozí reakce reakcePrijemce="BezReakce" a spuštěno MF_7_PickupQueued (BoundaryEvent_User_Queued).',
+        'Catch_IS_Timeout -> Task_IS_SetNoResponse -> GW_IS_MergeResponse -> Task_IS_MarkForPickup -> GW_IS_Reacted -> MF_7_PickupQueued',
+        `${p.status} -> timeout 24h`
+      );
+      applyDmnOutcomeToParcel(p, 'BezReakce', true);
+      renderAll();
+    }
+
+    function toggleTokenExpiredForTest(parcelId) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+      p.tokenExpired = !p.tokenExpired;
+      addAudit(
+        'TEST-QA',
+        p.parcelId,
+        `Přepnut stav expirace tokenu (>= 24:00:00) na: ${p.tokenExpired ? 'VYPRŠEL (pro test HTTP 401)' : 'PLATNÝ'}.`,
+        'HTTP Auth Layer Test',
+        p.status
+      );
+      showToast('Stav tokenu změněn', p.tokenExpired ? 'Token je nyní označen jako vypršelý (test HTTP 401).' : 'Token je nyní platný.', 'info');
+      renderAll();
+    }
+
+    function triggerConflict409DirectTest(parcelId) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+      if (!p.decisionSubmitted) {
+        p.decisionSubmitted = true;
+        p.recipientDecision = p.recipientDecision || 'Prodlouzit';
+        p.lastDecisionCycle = p.storageTimerCycle || 1;
+        p.decisionTimestamp = p.decisionTimestamp || nowFormatted();
+        addAudit(
+          'TEST-QA',
+          p.parcelId,
+          `Nastaven příznak decisionSubmitted=true (rozhodnutí="${p.recipientDecision}", cyklus #${p.lastDecisionCycle}) pro přímé ověření HTTP 409 Conflict.`,
+          'POST /api/v1/expiration-decisions/{parcelId} [Prepare 409 State]',
+          p.status
+        );
+      }
+      submitRecipientDecision(parcelId, 'extend');
+    }
+
+    function clearConflict409Flag(parcelId) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+      p.decisionSubmitted = false;
+      p.lastDecisionCycle = null;
+      addAudit(
+        'TEST-QA',
+        p.parcelId,
+        'Vynulován příznak decisionSubmitted=false pro aktuální expirační cyklus.',
+        'POST /api/v1/expiration-decisions/{parcelId} [Reset 409 State]',
+        p.status
+      );
+      showToast('Příznak 409 vynulován', `U zásilky ${p.trackingNumber} je nyní decisionSubmitted = false.`, 'info');
+      renderAll();
+    }
+
+    // =========================================================================
+    // OVĚŘENÍ PŘÍSTUPU KE SCHRÁNCE (UŽIVATELSKÝ PIN / KURÝRSKÝ KÓD)
+    // =========================================================================
+    function handleBoxAccessVerification(event, parcelId) {
+      event.preventDefault();
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+
+      const credType = document.getElementById('box-cred-type').value;
+      const inputCode = document.getElementById('box-cred-input').value.trim();
+      const currentDay = document.getElementById('box-sim-day').value;
+
+      if (!inputCode) {
+        showToast('Chybí kód', 'Zadejte uživatelský PIN nebo jednorázový kurýrský kód.', 'warning');
+        return;
+      }
+
+      if (credType === 'recipient_pin') {
+        const pinValidNow = !p.pinLocked && p.pinCode && !String(p.pinCode).startsWith('—') && p.status === 'extended';
+        if (pinValidNow && inputCode === String(p.pinCode)) {
+          addAudit(
+            'BOX-ACCESS-CHECK',
+            p.parcelId,
+            `Ověření PINu do schránky ${p.boxId}: ÚSPĚŠNÉ (prodloužená úložní doba aktivní, extensionCount=${p.extensionCount}/2).`,
+            'LMS Box Access Verification [Recipient PIN]',
+            p.status
+          );
+          showToast('Přístup PINem povolen', `PIN pro zásilku ${p.trackingNumber} v boxu ${p.boxId} je platný a odemyká schránku.`, 'success');
+        } else {
+          const reason = p.pinLocked
+            ? 'PIN byl uzamčen / atomicky zneplatněn (po expiraci 48 h, prodloužení nebo zařazení ke svozu)'
+            : 'neplatný PIN nebo zásilka není ve stavu prodloužené úložní doby (extended)';
+          addAudit(
+            'BOX-ACCESS-CHECK',
+            p.parcelId,
+            `Ověření PINu "${inputCode}" do schránky ${p.boxId}: ODMÍTNUTO (${reason}).`,
+            'LMS Box Access Verification [Recipient PIN Denied]',
+            p.status
+          );
+          showToast('Přístup PINem odepřen', `Kód ${inputCode} není platný: ${reason}.`, 'error');
+        }
+      } else {
+        const plannedDay = p.courierCodeExpiry ? String(p.courierCodeExpiry).slice(0, 10) : null;
+        const dayExpired = plannedDay ? currentDay > plannedDay : false;
+        const codeActive = Boolean(p.courierCode) && !p.courierCodeUsed && !dayExpired;
+
+        if (codeActive && inputCode === String(p.courierCode)) {
+          addAudit(
+            'BOX-ACCESS-CHECK',
+            p.parcelId,
+            `Ověření jednorázového kurýrního kódu ${inputCode} do boxu ${p.boxId} (den ${currentDay}): PLATNÝ (useCount=1, dosud nepoužit, v rámci dne svozu ${plannedDay}).`,
+            'LMS Box Access Verification [Courier One-Time Code Valid]',
+            p.status
+          );
+          showToast('Kurýrský kód je platný', `Jednorázový kód ${inputCode} je platný pro den svozu ${plannedDay} a dosud nebyl použit.`, 'success');
+        } else {
+          let reason = 'kód nebyl vydán nebo neodpovídá přidělenému kódu zásilky';
+          if (!p.courierCode) reason = 'jednorázový kurýrský kód nebyl vydán (např. před plánováním trasy nebo po odložení svozu)';
+          else if (p.courierCodeUsed) reason = 'jednorázový kurýrský kód (useCount: 1) již byl použit a zneplatněn';
+          else if (dayExpired) reason = `platnost kurýrského kódu vypršela na konci dne svozu (${plannedDay})`;
+
+          addAudit(
+            'BOX-ACCESS-CHECK',
+            p.parcelId,
+            `Ověření kurýrního kódu "${inputCode}" do boxu ${p.boxId} (den ${currentDay}): ODMÍTNUTO (${reason}).`,
+            'LMS Box Access Verification [Courier Code Denied]',
+            p.status
+          );
+          showToast('Kurýrský kód neplatný', `Ověření selhalo: ${reason}.`, 'error');
+        }
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // AKCE: OPERÁTOR LOGISTIKY — PLÁNOVÁNÍ TRASY & REKLAMACE (UC-02 & UC-04)
+    // =========================================================================
+    function planRouteForParcel(parcelId, vehicleId, plannedDate) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      const veh = VEHICLES.find((v) => v.id === vehicleId);
+      if (!p || !veh) return;
+
+      if (p.status !== 'pending_pickup') {
+        showToast('Neplatný stav pro plánování', 'Zásilka musí být ve stavu pending_pickup.', 'warning');
+        return;
+      }
+
+      const weightOk = p.weightKg <= veh.maxWeightKg;
+      const volumeOk = p.volumeCm3 <= veh.maxVolumeCm3;
+      const kapacitaDostatecna = weightOk && volumeOk;
+
+      addAudit(
+        'DISPATCHER-01',
+        p.parcelId,
+        `SubDisp_CalcCap pro vozidlo ${veh.name} (${veh.plate}): hmotnost ${p.weightKg}/${veh.maxWeightKg} kg, objem ${p.volumeCm3}/${veh.maxVolumeCm3} cm³ -> kapacitaDostatecna=${kapacitaDostatecna}.`,
+        'Sub_Disp_PlanRoute -> SubDisp_CalcCap -> SubGW_Plan_CapCheck',
+        p.status
+      );
+
+      if (!kapacitaDostatecna) {
+        p.awaitingReplan = true;
+        p.updatedAt = nowFormatted();
+        const reason = !weightOk && !volumeOk ? 'hmotnost i objem' : (!weightOk ? 'hmotnost' : 'objem');
+        addAudit(
+          'DISPATCHER-01',
+          p.parcelId,
+          `Kapacita vozidla ${veh.name} nedostačuje (${reason}). Aktivován Boundary_Plan_NoCapacity -> Task_Disp_HandleNoCapacity.`,
+          'SubGW_Plan_CapCheck (Ne) -> Boundary_Plan_NoCapacity -> Task_Disp_HandleNoCapacity',
+          p.status
+        );
+        showToast('Nedostatečná kapacita vozidla', `Vozidlo ${veh.name} nezvládne ${reason}. Přeplánujte nebo zrušte svoz v sekci Přeplánování.`, 'error');
+        renderAll();
+        return;
+      }
+
+      const routeId = `RT-2026-${String(Math.floor(100 + Math.random() * 899))}`;
+      const courierCode = String(Math.floor(100000 + Math.random() * 900000));
+
+      p.awaitingReplan = false;
+      p.routeId = routeId;
+      p.courierCode = courierCode;
+      p.courierCodeExpiry = (plannedDate || '2026-12-18') + ' 23:59:59';
+      p.courierCodeUsed = false;
+      p.courierTaskAccepted = false;
+      p.updatedAt = nowFormatted();
+
+      state.routes.unshift({
+        routeId,
+        vehicleId: veh.id,
+        plannedDate: plannedDate || '2026-12-18',
+        status: 'assigned',
+        parcelIds: [p.parcelId],
+        totalWeightKg: p.weightKg,
+        totalVolumeCm3: p.volumeCm3,
+        courierCodeIssued: true
+      });
+
+      addAudit(
+        'DISPATCHER-01',
+        p.parcelId,
+        `Vytvořen svozový úkol ${routeId} (vozidlo ${veh.plate}, datum ${plannedDate}) a v LMS vydán jednorázový kurýrský kód ${courierCode} (useCount: 1).`,
+        'SubDisp_Assign (form_create_pickup_task) -> Task_LMS_GenerateCourierCode -> Task_Cour_AcceptTask',
+        `${p.status} (přiřazen svoz ${routeId})`
+      );
+
+      showToast('Svozová trasa naplánována', `Trasa ${routeId} vytvořena, LMS vydal jednorázový kód ${courierCode} pro kurýra.`, 'success');
+      renderAll();
+    }
+
+    function handleNoCapacityDecision(parcelId, preplanovano, altVehicleId, altDate) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+
+      const canHandleNoCapacity = p.status === 'pending_pickup' && Boolean(p.awaitingReplan);
+      if (!canHandleNoCapacity) {
+        showToast(
+          'Přeplánování / zrušení svozu není aktivní',
+          `Zásilka ${p.trackingNumber} (stav: ${p.status}) aktuálně nečeká na řešení nedostatku kapacity po plánování trasy.`,
+          'warning'
+        );
+        return;
+      }
+
+      if (!preplanovano) {
+        const prev = p.status;
+        p.awaitingReplan = false;
+        p.status = 'cancelled';
+        p.updatedAt = nowFormatted();
+        addAudit(
+          'DISPATCHER-01',
+          p.parcelId,
+          'Operátor zvolil preplanovano=false -> svoz zrušen (End_Disp_Cancelled).',
+          'Task_Disp_HandleNoCapacity -> GW_Disp_Replanned (Ne) -> End_Disp_Cancelled',
+          `${prev} -> cancelled`
+        );
+        showToast('Svoz zrušen', `Svoz pro zásilku ${p.trackingNumber} byl ukončen stavem cancelled.`, 'warning');
+        renderAll();
+        return;
+      }
+
+      addAudit(
+        'DISPATCHER-01',
+        p.parcelId,
+        `Operátor zvolil preplanovano=true -> návrat do Sub_Disp_PlanRoute s vozidlem ${altVehicleId} a datem ${altDate}.`,
+        'Task_Disp_HandleNoCapacity -> GW_Disp_Replanned (Ano) -> Sub_Disp_PlanRoute',
+        p.status
+      );
+      planRouteForParcel(parcelId, altVehicleId, altDate);
+    }
+
+    function resolveClaimAction(event, claimId) {
+      event.preventDefault();
+      const claim = state.claims.find((c) => c.claimId === claimId);
+      if (!claim) return;
+      const p = state.parcels.find((x) => x.parcelId === claim.parcelId);
+
+      const investigation = document.getElementById(`inv-${claimId}`).value.trim();
+      const resolution = document.getElementById(`res-${claimId}`).value;
+
+      if (!investigation) {
+        showToast('Chybí výsledek šetření', 'Vyplňte prosím výsledek šetření odpovědnosti (SubClaim_Investigate).', 'error');
+        return;
+      }
+
+      claim.investigation = investigation;
+      claim.resolution = resolution;
+      claim.status = 'resolved';
+      claim.resolvedAt = nowFormatted();
+
+      if (p) {
+        const prev = p.status;
+        p.status = 'claim_resolved';
+        p.updatedAt = nowFormatted();
+        addAudit(
+          'DISPATCHER-CLAIM',
+          p.parcelId,
+          `Reklamace ${claim.claimId} vyřízena (${resolution}), šetření uloženo, stav aktualizován na claim_resolved a odesláno MF_6_ClaimResolved příjemci.`,
+          'SubClaim_Investigate -> SubClaim_Resolve -> End_Disp_ClaimResolved -> MF_6_ClaimResolved',
+          `${prev} -> claim_resolved`
+        );
+      }
+
+      showToast('Reklamace uzavřena', `Reklamace ${claim.claimId} byla uzavřena a příjemci odeslán výsledek (MF_6).`, 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // AKCE: KURÝR V TERÉNU (UC-02)
+    // =========================================================================
+    function courierAcceptTask(parcelId) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p || !p.courierCode) {
+        showToast('Chybí přidělený úkol / kód', 'Nejprve musí operátor naplánovat trasu (Sub_Disp_PlanRoute -> Task_LMS_GenerateCourierCode).', 'warning');
+        return;
+      }
+      p.courierTaskAccepted = true;
+      p.updatedAt = nowFormatted();
+      addAudit(
+        'COURIER-07',
+        p.parcelId,
+        `Kurýr převzal svozový úkol (${p.routeId}, kód ${p.courierCode}) v mobilní aplikaci (form_accept_task).`,
+        'Task_Cour_AcceptTask -> Task_Cour_ConfirmCapacity',
+        p.status
+      );
+      showToast('Úkol převzat', `Kurýr převzal úkol pro zásilku ${p.trackingNumber}. Nyní může potvrdit kapacitu u boxu.`, 'info');
+      renderAll();
+    }
+
+    function courierConfirmCapacity(parcelId, kapacitaPotvrzena) {
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+
+      if (kapacitaPotvrzena) {
+        const prev = p.status;
+        p.courierCodeUsed = true;
+        p.status = 'in_transit';
+        p.updatedAt = nowFormatted();
+
+        addAudit(
+          'COURIER-07',
+          p.parcelId,
+          `Fyzická kapacita potvrzena (kapacitaPotvrzena=true). Vyjmuto z boxu ${p.boxId} jednorázovým kódem ${p.courierCode} (zneplatněn po použití), naskenováno do TMS a odvezeno na depo.`,
+          'Task_Cour_ConfirmCapacity -> GW_Courier_Capacity (Ano) -> Task_Cour_OpenAndExtract -> Task_Cour_ScanPickup -> Task_Cour_Transport',
+          `${prev} -> in_transit`
+        );
+        showToast('Zásilka svezena na depo', `Zásilka ${p.trackingNumber} je nyní ve stavu in_transit (připravena k vyložení na depu).`, 'success');
+      } else {
+        const prev = p.status;
+        p.status = 'pending_pickup';
+        p.courierCode = null;
+        p.courierCodeExpiry = null;
+        p.courierCodeUsed = false;
+        p.courierTaskAccepted = false;
+        p.routeId = null;
+        p.awaitingReplan = false;
+        p.updatedAt = nowFormatted();
+
+        addAudit(
+          'COURIER-07',
+          p.parcelId,
+          `Kapacita u boxu odmítnuta (kapacitaPotvrzena=false). Úkol stornován (Task_Cour_CancelTask), odklad (Catch_Cour_NextDay) -> vráceno do Task_Disp_ReviewList. Nový kód bude vydán až při dalším plánování trasy.`,
+          'Task_Cour_ConfirmCapacity -> GW_Courier_Capacity (Ne) -> Task_Cour_CancelTask -> Catch_Cour_NextDay -> Task_Disp_ReviewList',
+          `${prev} -> pending_pickup (odloženo)`
+        );
+        showToast('Úkol stornován a odložen', `Zásilka ${p.trackingNumber} vrácena do Task_Disp_ReviewList; nový kód vznikne až při dalším plánování trasy.`, 'warning');
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // AKCE: PRACOVNÍK DEPA (UC-03 / Sub_Depot_Scan / GW_Depot_NextStep)
+    // =========================================================================
+    function handleDepotScanAndConfirm(event, parcelId) {
+      event.preventDefault();
+      const p = state.parcels.find((x) => x.parcelId === parcelId);
+      if (!p) return;
+
+      const scannedCode = document.getElementById('depot-scan-code').value.trim();
+      const condition = document.getElementById('depot-condition').value;
+      const redeliveryRequested = document.getElementById('depot-redelivery').value === 'true';
+      const damageDesc = document.getElementById('depot-damage-desc').value.trim();
+
+      if (!scannedCode || scannedCode.length < 4) {
+        addAudit(
+          'DEPOT-WORKER-03',
+          p.parcelId,
+          `Chyba skenování na depu: kód "${scannedCode}" nebyl rozpoznán (požadavek na opakování / ruční zadání trackingNumber).`,
+          'Sub_Depot_Scan -> SubTask_Scan [A1 - Nečitelný kód]',
+          p.status
+        );
+        showToast('Kód zásilky nebyl rozpoznán', 'Zadejte platný kód zásilky (nebo ručně trackingNumber, např. CZ-8841204).', 'error');
+        return;
+      }
+
+      if (condition === 'damaged' && !damageDesc) {
+        showToast('Chybí popis poškození', 'Při označení condition="damaged" je popis poškození povinný.', 'error');
+        return;
+      }
+
+      const prevStatus = p.status;
+      p.depotId = 'DEP-HK-CENTRAL';
+      p.redeliveryRequested = redeliveryRequested;
+      p.depotReceipt = {
+        receiptId: `RCP-${Date.now().toString().slice(-6)}`,
+        scannedCode,
+        depotWorkerId: 'DEPOT-WRK-03',
+        depotId: 'DEP-HK-CENTRAL',
+        scanTimestamp: nowFormatted(),
+        condition,
+        redeliveryRequested,
+        damageDescription: condition === 'damaged' ? damageDesc : null
+      };
+
+      addAudit(
+        'DEPOT-WORKER-03',
+        p.parcelId,
+        `Individuální sken (${scannedCode}) a potvrzení stavu (${condition}, redeliveryRequested=${redeliveryRequested}) zapsány do centrální DB (SubTask_UpdateDB).`,
+        'Task_Depot_Unload -> SubTask_Scan -> SubTask_Confirm -> SubTask_UpdateDB',
+        `${prevStatus} -> SubGW_Damaged`
+      );
+
+      if (condition === 'ok') {
+        p.status = 'at_depot';
+        if (redeliveryRequested) {
+          p.status = 'redelivery';
+          p.updatedAt = nowFormatted();
+          addAudit(
+            'DEPOT-WORKER-03',
+            p.parcelId,
+            'Zásilka v pořádku (condition="ok", SubEnd_OK). Přes krátký mezikrok at_depot a bránu GW_Depot_NextStep (redeliveryRequested=true) předána ke znovudoručení (End_Depot_Redelivery, MF_4).',
+            'SubGW_Damaged (Ano) -> SubEnd_OK -> at_depot -> GW_Depot_NextStep (Ano) -> End_Depot_Redelivery (MF_4)',
+            `${prevStatus} -> redelivery`
+          );
+          showToast('Předáno ke znovudoručení (MF_4)', `Zásilka ${p.trackingNumber} je v pořádku a zařazena do znovudoručení (redelivery).`, 'success');
+        } else {
+          p.status = 'returned';
+          p.updatedAt = nowFormatted();
+          addAudit(
+            'DEPOT-WORKER-03',
+            p.parcelId,
+            'Zásilka v pořádku (condition="ok", SubEnd_OK). Přes krátký mezikrok at_depot a bránu GW_Depot_NextStep (redeliveryRequested=false) vrácena odesílateli (End_Depot_Returned, MF_5).',
+            'SubGW_Damaged (Ano) -> SubEnd_OK -> at_depot -> GW_Depot_NextStep (Ne) -> End_Depot_Returned (MF_5)',
+            `${prevStatus} -> returned`
+          );
+          showToast('Vráceno odesílateli (MF_5)', `Zásilka ${p.trackingNumber} je v pořádku a předána k vrácení odesílateli (returned).`, 'info');
+        }
+      } else {
+        const claimId = `CLM-2026-${String(state.claims.length + 1).padStart(3, '0')}`;
+        p.status = 'claim_open';
+        p.claimId = claimId;
+        p.updatedAt = nowFormatted();
+
+        state.claims.unshift({
+          claimId,
+          parcelId: p.parcelId,
+          trackingNumber: p.trackingNumber,
+          createdAt: nowFormatted(),
+          status: 'open',
+          description: damageDesc,
+          investigation: '',
+          resolution: null,
+          resolvedAt: null
+        });
+
+        addAudit(
+          'DEPOT-WORKER-03',
+          p.parcelId,
+          `Zjištěno poškození (condition="damaged"). Vytvořen škodní protokol a reklamace ${claimId}, stav nastaven na claim_open, předáno operátorovi (Sub_Disp_ResolveClaim).`,
+          'SubGW_Damaged (Ne) -> SubEnd_Damaged -> Boundary_Depot_Damage -> Task_Depot_LogClaim -> Sub_Disp_ResolveClaim',
+          `${prevStatus} -> claim_open`
+        );
+        showToast('Škodní protokol založen', `Vytvořena reklamace ${claimId} pro zásilku ${p.trackingNumber}. Předáno operátorovi logistiky.`, 'error');
+      }
+
+      renderAll();
+    }
+
+    // =========================================================================
+    // BI PŘEHLED REVERZNÍ LOGISTIKY (DataObj_BIReport / REQ-F-09)
+    // =========================================================================
+    function computeBiMetrics() {
+      const totalParcels = state.parcels.length;
+      const cancelledCount = state.parcels.filter((p) => p.status === 'cancelled').length;
+      const delayedCount = state.parcels.filter((p) =>
+        p.status === 'cancelled' ||
+        (p.status === 'pending_pickup' && !p.routeId) ||
+        state.pendingWebhookBatch.some((b) => b.parcelId === p.parcelId)
+      ).length;
+      const cancelledOrDelayedSharePct = totalParcels > 0 ? ((delayedCount / totalParcels) * 100).toFixed(1) : '0.0';
+
+      const avgLockCalc = (() => {
+        const lockedParcels = state.parcels.filter((p) => Boolean(p.pinLockedAt));
+        if (lockedParcels.length === 0) {
+          return { display: '0.0 h', sampleCount: 0, exactCount: 0, isApproximate: false };
+        }
+        const refNowMs = parseTimestampToMs(state.biLastRefreshedAt) || Date.now();
+        let sumHours = 0;
+        let exactCount = 0;
+
+        lockedParcels.forEach((p) => {
+          const lockedMs = parseTimestampToMs(p.pinLockedAt);
+          const createdMs = parseTimestampToMs(p.createdAt);
+          const endMs = p.decisionTimestamp ? (parseTimestampToMs(p.decisionTimestamp) || refNowMs) : refNowMs;
+
+          if (lockedMs !== null && endMs >= lockedMs) {
+            const elapsedHours = (endMs - lockedMs) / (1000 * 3600);
+            if (elapsedHours > 0.001) {
+              sumHours += elapsedHours;
+              exactCount += 1;
+              return;
+            }
+          }
+          if (createdMs !== null && lockedMs !== null && lockedMs > createdMs) {
+            const storageHours = (lockedMs - createdMs) / (1000 * 3600);
+            sumHours += storageHours;
+            exactCount += 1;
+            return;
+          }
+          sumHours += 48.0;
+        });
+
+        const avgHours = sumHours / lockedParcels.length;
+        return {
+          display: `${avgHours.toFixed(1)} h`,
+          sampleCount: lockedParcels.length,
+          exactCount,
+          isApproximate: exactCount < lockedParcels.length
+        };
+      })();
+
+      const claimsCount = state.claims.length;
+      const openClaimsCount = state.claims.filter((c) => c.status !== 'resolved').length;
+
+      const byStatus = Object.keys(STATUS_META).map((st) => ({
+        status: st,
+        label: STATUS_META[st].label,
+        count: state.parcels.filter((p) => p.status === st).length
+      })).filter((x) => x.count > 0);
+
+      return {
+        totalParcels,
+        cancelledCount,
+        delayedCount,
+        cancelledOrDelayedSharePct,
+        avgLockHours: avgLockCalc.display,
+        avgLockSampleCount: avgLockCalc.sampleCount,
+        avgLockExactCount: avgLockCalc.exactCount,
+        avgLockApproximate: avgLockCalc.isApproximate,
+        claimsCount,
+        openClaimsCount,
+        byStatus
+      };
+    }
+
+    function refreshBiSnapshot() {
+      state.biLastRefreshedAt = nowFormatted();
+      addAudit(
+        'BI-ETL-JOB',
+        'GLOBAL',
+        `Aktualizován BI přehled reverzní logistiky (DataObj_BIReport, REQ-F-09; max. interval aktualizace <= 1 h). Čtení reportu probíhá mimo řídicí tok BPMN.`,
+        'DataObj_BIReport [REQ-F-09]',
+        'BI snapshot refreshed'
+      );
+      showToast('BI přehled aktualizován', 'Metriky reverzní logistiky byly přepočítány z aktuálních časových značek a dat.', 'success');
+      renderAll();
+    }
+    
+    function exportBiReport(format) {
+      const m = computeBiMetrics();
+      const isCsv = format === 'csv';
+
+      const lines = [
+        'Metrika;Hodnota;Poznamka',
+        `Celkovy pocet sledovanych zasilek;${m.totalParcels};Entity Parcel`,
+        `Podil zrusenych / odlozenych svozu (%);${m.cancelledOrDelayedSharePct}%;Zruseno: ${m.cancelledCount}, odlozeno/ve fronte: ${m.delayedCount}`,
+        `Prumerna doba blokace PINu;${m.avgLockHours};Vypocteno z pinLockedAt / decisionTimestamp / createdAt (vzorek: ${m.avgLockSampleCount})`,
+        `Pocet reklamaci celkem;${m.claimsCount};Otevreno: ${m.openClaimsCount}`,
+        `Cas aktualizace dat;${state.biLastRefreshedAt};Max. interval <= 1 h (REQ-F-09)`
+      ];
+
+      const reportHeader = [
+        'BOXFLOW TMS/LMS — BI PŘEHLED REVERZNÍ LOGISTIKY (REQ-F-09)',
+        `Aktualizováno: ${state.biLastRefreshedAt}`,
+        'Poznámka: Čtení reportu vlastníkem probíhá mimo procesní model BPMN.',
+        ''
+      ].join('\n');
+
+      const reportRows = lines
+        .map((line) => line.replace(/;/g, ' | '))
+        .join('\n');
+
+      const content = isCsv
+        ? lines.join('\n')
+        : `${reportHeader}${reportRows}`;
+
+      const mimeType = isCsv
+        ? 'text/csv;charset=utf-8;'
+        : 'text/plain;charset=utf-8;';
+
+      const extension = isCsv ? 'csv' : 'txt';
+      const fileName = `bi-reverzni-logistika.${extension}`;
+      const blob = new Blob(['\uFEFF', content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Uvolnění URL s krátkým odkladem, aby prohlížeč stihl zahájit stažení.
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      addAudit(
+        'BI-EXPORT',
+        'GLOBAL',
+        `Exportován BI report reverzní logistiky ve formátu ${format.toUpperCase()} (REQ-F-09).`,
+        'DataObj_BIReport Export [REQ-F-09]',
+        `Export ${format.toUpperCase()}`
+      );
+
+      showToast(
+        `Export ${format.toUpperCase()} připraven`,
+        `Soubor ${fileName} byl stažen.`,
+        'success'
+      );
+    }
+
+    // =========================================================================
+    // NOVÁ ZÁSILKA DO BOXU (MODAL)
+    // =========================================================================
+    function openNewParcelModal() {
+      const randNum = Math.floor(1000 + Math.random() * 8999);
+      document.getElementById('np-tracking').value = `CZ-2026-${randNum}`;
+      const modal = document.getElementById('new-parcel-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeNewParcelModal() {
+      const modal = document.getElementById('new-parcel-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function createNewParcel(event) {
+      event.preventDefault();
+      const trackingNumber = document.getElementById('np-tracking').value.trim();
+      const boxId = document.getElementById('np-box').value;
+      const weightKg = parseFloat(document.getElementById('np-weight').value);
+      const volumeCm3 = parseInt(document.getElementById('np-volume').value, 10);
+      const recipientLabel = document.getElementById('np-recipient').value.trim();
+      const redeliveryRequested = document.getElementById('np-redelivery').value === 'true';
+
+      const parcelId = `PCL-2026-${String(state.parcels.length + 1).padStart(3, '0')}`;
+      const pinCode = String(Math.floor(1000 + Math.random() * 9000));
+
+      const createdTs = nowFormatted();
+      const newParcel = {
+        parcelId,
+        trackingNumber,
+        status: 'in_box',
+        boxId,
+        recipientId: `REC-${String(100 + state.parcels.length + 1)}`,
+        recipientLabel,
+        preferredChannel: 'email',
+        expirationTimestamp: new Date(Date.now() + 48 * 3600 * 1000).toISOString().replace('T', ' ').slice(0, 19),
+        pinLockedAt: null,
+        webhookSentAt: null,
+        notificationSentAt: null,
+        recipientDecision: null,
+        decisionTimestamp: null,
+        currentPinCode: hashPinForDisplay(pinCode),
+        courierCode: null,
+        courierCodeExpiry: null,
+        extensionCount: 0,
+        depotId: null,
+        redeliveryRequested,
+        createdAt: createdTs,
+        updatedAt: createdTs,
+        weightKg,
+        volumeCm3,
+        pinCode,
+        pinLocked: false,
+        storageTimerActive: true,
+        storageTimerCycle: 1,
+        storageTimerResetAt: null,
+        notificationSent: false,
+        tokenExpired: false,
+        decisionSubmitted: false,
+        lastDecisionCycle: null,
+        pickupQueuedNoticeSent: false,
+        pickupQueuedNoticeChannel: null,
+        pickupQueuedNoticeAt: null,
+        lastDmnRule: null,
+        lastDmnAction: null,
+        awaitingReplan: false,
+        routeId: null,
+        courierCodeUsed: false,
+        courierTaskAccepted: false,
+        depotReceipt: null,
+        claimId: null
+      };
+
+      state.parcels.unshift(newParcel);
+      state.selectedParcelId = parcelId;
+
+      addAudit(
+        'SYS-LMS-01',
+        parcelId,
+        `Zásilka ${trackingNumber} uložena do boxu ${boxId} (hmotnost ${weightKg} kg, objem ${volumeCm3} cm³, extensionCount=0). Spuštěn 48h časovač Catch_LMS_StorageTimer.`,
+        'Start_LMS_ParcelStored -> Catch_LMS_StorageTimer',
+        'nová -> in_box'
+      );
+
+      closeNewParcelModal();
+      showToast('Zásilka uložena do boxu', `Vytvořena instance ${parcelId} (${trackingNumber}) ve stavu in_box.`, 'success');
+      renderAll();
+    }
+
+    // =========================================================================
+    // SCÉNÁŘE OVĚŘENÍ (HAPPY PATH & VÝJIMKY) V ZÁLOŽCE DMN & SCÉNÁŘE
+    // =========================================================================
+    function runScenarioPreset(scenarioKey) {
+      const p = getSelectedParcel();
+      if (!p) return;
+
+      if (scenarioKey === 'happy_extend') {
+        const ts = nowFormatted();
+        p.status = 'notified';
+        p.extensionCount = 0;
+        p.pinLocked = true;
+        p.pinLockedAt = ts;
+        p.notificationSent = true;
+        p.notificationSentAt = ts;
+        p.tokenExpired = false;
+        p.decisionSubmitted = false;
+        p.lastDecisionCycle = null;
+        p.pickupQueuedNoticeSent = false;
+        p.recipientDecision = null;
+        p.storageTimerActive = false;
+        p.storageTimerCycle = 1;
+        p.awaitingReplan = false;
+        p.routeId = null;
+        p.courierCode = null;
+        p.courierCodeUsed = false;
+        p.depotReceipt = null;
+        p.claimId = null;
+
+        addAudit('SCENARIO-RUNNER', p.parcelId, 'Scénář Happy Path (Prodloužení): připravena notifikovaná zásilka s extensionCount=0.', 'UC-01 Hlavní scénář', '-> notified');
+        submitRecipientDecision(p.parcelId, 'extend');
+
+        // Simulace návratu přes SF_Loop_Renewed -> Catch_LMS_StorageTimer a uplynutí prodloužených 48 h -> nová výzva
+        addAudit(
+          'SCENARIO-RUNNER',
+          p.parcelId,
+          'Scénář Happy Path — návrat přes SF_Loop_Renewed do Catch_LMS_StorageTimer a simulace uplynutí prodloužených 48 h -> nová expirace a notifikace.',
+          'SF_Loop_Renewed -> Catch_LMS_StorageTimer -> Task_LMS_LockAndDetect -> Task_LMS_SendWebhook -> Task_IS_NotifyUser',
+          'extended -> expired -> notified'
+        );
+        simulateStorageTimerExpired(p.parcelId, { force: true });
+        state.activeTab = 'recipient';
+      } else if (scenarioKey === 'exc_limit_2') {
+        const ts = nowFormatted();
+        p.status = 'notified';
+        p.extensionCount = 2;
+        p.pinLocked = true;
+        p.pinLockedAt = ts;
+        p.notificationSent = true;
+        p.notificationSentAt = ts;
+        p.tokenExpired = false;
+        p.decisionSubmitted = false;
+        p.lastDecisionCycle = null;
+        p.pickupQueuedNoticeSent = false;
+        p.recipientDecision = null;
+        p.storageTimerActive = false;
+        p.awaitingReplan = false;
+        addAudit('SCENARIO-RUNNER', p.parcelId, 'Scénář Výjimka (Limit prodloužení >= 2): nastaveno extensionCount=2, příjemce volí "extend".', 'UC-01 A4 / DMN Pravidlo 2', '-> notified');
+        submitRecipientDecision(p.parcelId, 'extend');
+        state.activeTab = 'recipient';
+      } else if (scenarioKey === 'exc_timeout_24h') {
+        const ts = nowFormatted();
+        p.status = 'notified';
+        p.pinLocked = true;
+        p.pinLockedAt = ts;
+        p.notificationSent = true;
+        p.notificationSentAt = ts;
+        p.tokenExpired = false;
+        p.decisionSubmitted = false;
+        p.lastDecisionCycle = null;
+        p.pickupQueuedNoticeSent = false;
+        p.recipientDecision = null;
+        p.storageTimerActive = false;
+        p.awaitingReplan = false;
+        simulate24hTimeout(p.parcelId);
+        state.activeTab = 'recipient';
+      } else if (scenarioKey === 'exc_capacity_fail') {
+        p.status = 'pending_pickup';
+        p.weightKg = 1400;
+        p.volumeCm3 = 12000000;
+        p.routeId = null;
+        p.courierCode = null;
+        planRouteForParcel(p.parcelId, 'VEH-01', '2026-12-18');
+        state.activeTab = 'dispatcher';
+      } else if (scenarioKey === 'exc_damage_claim') {
+        p.status = 'in_transit';
+        p.depotReceipt = null;
+        p.claimId = null;
+        p.awaitingReplan = false;
+        state.activeTab = 'depot';
+        renderAll();
+        const condEl = document.getElementById('depot-condition');
+        const descEl = document.getElementById('depot-damage-desc');
+        if (condEl) {
+          condEl.value = 'damaged';
+          toggleDepotDamageField();
+        }
+        if (descEl) descEl.value = 'Promáčklý roh kartonu a roztržená výplň po svozu z boxu.';
+        showToast('Předvyplněna výjimka poškození', 'Zvolte "damaged" a odešlete formulář příjmu na depu pro založení škodního protokolu.', 'warning');
+      }
+      renderAll();
+    }
+
+    // =========================================================================
+    // VYKRESLOVÁNÍ (RENDERING) JEDNOTLIVÝCH POHLEDŮ
+    // =========================================================================
+
+    function renderAll() {
+      renderParcelSelector();
+      renderTopContextBar();
+      renderNavActiveState();
+      renderWorkspace();
+      renderQuickAudit();
+      updateBadges();
+    }
+
+    function renderParcelSelector() {
+      const sel = document.getElementById('sidebar-parcel-select');
+      sel.innerHTML = state.parcels
+        .map((p) => {
+          const st = STATUS_META[p.status]?.label || p.status;
+          return `<option value="${escapeHtml(p.parcelId)}" ${p.parcelId === state.selectedParcelId ? 'selected' : ''}>${escapeHtml(p.parcelId)} (${escapeHtml(p.trackingNumber)}) – ${escapeHtml(st)}</option>`;
+        })
+        .join('');
+
+      const p = getSelectedParcel();
+      const meta = document.getElementById('sidebar-parcel-meta');
+      meta.innerHTML = `
+        <span>Box: <strong class="text-slate-700 mono">${escapeHtml(p.boxId)}</strong></span>
+        <span>Prodloužení: <strong class="text-slate-700 mono">${p.extensionCount}/2</strong></span>
+      `;
+    }
+
+    function renderTopContextBar() {
+      const p = getSelectedParcel();
+      const st = STATUS_META[p.status] || { label: p.status, classes: 'bg-slate-100 text-slate-800' };
+
+      const badge = document.getElementById('active-parcel-status-badge');
+      badge.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${st.classes}`;
+      badge.textContent = st.label;
+
+      const summary = document.getElementById('active-parcel-summary');
+      summary.innerHTML = `
+        <span class="text-slate-600">ID: <strong class="mono text-slate-900">${escapeHtml(p.parcelId)}</strong></span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-600">Kód: <strong class="mono text-slate-900">${escapeHtml(p.trackingNumber)}</strong></span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-600">Váha/Objem: <strong class="mono text-slate-900">${p.weightKg} kg / ${p.volumeCm3} cm³</strong></span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-600">PIN: <strong class="mono text-slate-900">${escapeHtml(p.pinCode)}</strong></span>
+      `;
+    }
+
+    function renderNavActiveState() {
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === state.activeTab;
+        if (isCurrent) {
+          btn.className = 'nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left bg-blue-50 text-blue-700 border border-blue-200/80 shadow-2xs';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition text-left text-slate-700 hover:bg-slate-100 border border-transparent';
+        }
+      });
+    }
+
+    function updateBadges() {
+      document.getElementById('badge-audit-count').textContent = String(state.auditLog.length);
+      const openClaims = state.claims.filter((c) => c.status !== 'resolved').length;
+      const claimBadge = document.getElementById('badge-claims');
+      claimBadge.textContent = openClaims > 0 ? `${openClaims} rekl.` : 'TMS/Rekl.';
+      if (openClaims > 0) {
+        claimBadge.className = 'text-[10px] px-1.5 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold font-mono whitespace-nowrap shrink-0';
+      } else {
+        claimBadge.className = 'text-[10px] px-1.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-mono whitespace-nowrap shrink-0';
+      }
+    }
+
+    function renderQuickAudit() {
+      const list = document.getElementById('quick-audit-list');
+      const items = state.auditLog.slice(0, 4);
+      list.innerHTML = items
+        .map(
+          (a) => `
+          <div class="px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 hover:bg-slate-50/70">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="mono text-[11px] text-slate-400">${escapeHtml(a.timestamp)}</span>
+                <span class="mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(a.userId)}</span>
+                <span class="mono text-[11px] font-semibold text-blue-700">${escapeHtml(a.parcelId)}</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-0.5">${escapeHtml(a.action)}</p>
+            </div>
+            <div class="text-[11px] font-mono text-slate-500 shrink-0">${escapeHtml(a.statusChange)}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function formatTopTitle(title) {
+      const match = String(title).match(/^(.*?)\s*(\(.*\))$/);
+      if (!match) return escapeHtml(title);
+      return `${escapeHtml(match[1])} <span class="text-sm sm:text-base font-medium text-slate-500">${escapeHtml(match[2])}</span>`;
+    }
+
+    function renderWorkspace() {
+      const p = getSelectedParcel();
+      const container = document.getElementById('workspace-content');
+      const titleEl = document.getElementById('page-title');
+      const subEl = document.getElementById('page-subtitle');
+
+      switch (state.activeTab) {
+        case 'recipient':
+          titleEl.innerHTML = formatTopTitle('Příjemce zásilky (Participant_Customer / UC-01)');
+          subEl.textContent = 'Interaktivní výzva po expiraci, volba v form_decision a ověření pravidel DMN / HTTP stavů.';
+          container.innerHTML = renderRecipientTab(p);
+          break;
+        case 'lms_tms':
+          titleEl.innerHTML = formatTopTitle('LMS & TMS / DMN Engine (REQ-F-01 až REQ-F-05, REQ-NF-05)');
+          subEl.textContent = 'Expirace po 48h, reset časovače po prodloužení, hodinový fallback webhooku, přístupy ke schránce a DMN.';
+          container.innerHTML = renderLmsTmsTab(p);
+          break;
+        case 'dispatcher':
+          titleEl.innerHTML = formatTopTitle('Operátor logistiky (Lane_Dispatcher / UC-02 & UC-04)');
+          subEl.textContent = 'Přehled expirací (form_review_expirations), plánování tras (Sub_Disp_PlanRoute), přeplánování kapacity a vyřizování reklamací.';
+          container.innerHTML = renderDispatcherTab(p);
+          break;
+        case 'courier':
+          titleEl.innerHTML = formatTopTitle('Kurýr v terénu (Lane_Courier / UC-02)');
+          subEl.textContent = 'Převzetí úkolu, fyzické ověření kapacity u boxu (kapacitaPotvrzena), vyjmutí, sken odběru nebo odložení na další den.';
+          container.innerHTML = renderCourierTab(p);
+          break;
+        case 'depot':
+          titleEl.innerHTML = formatTopTitle('Pracovník depa (Lane_Depot / UC-03)');
+          subEl.textContent = 'Individuální příjem na depu (Sub_Depot_Scan), formulář form_confirm_condition a větvení znovudoručení / vrácení / reklamace.';
+          container.innerHTML = renderDepotTab(p);
+          break;
+        case 'dmn_scenarios':
+          titleEl.innerHTML = formatTopTitle('DMN tabulka & Scénáře ověření (Happy Path + Výjimky)');
+          subEl.textContent = 'Kompletní tabulka UrcitZpusobVyporadaniExpirace (5 pravidel, Hit Policy FIRST) a jednoklikové spouštění testovacích scénářů.';
+          container.innerHTML = renderDmnScenariosTab(p);
+          break;
+        case 'bi_report':
+          titleEl.innerHTML = formatTopTitle('BI Přehled reverzní logistiky (DataObj_BIReport / REQ-F-09)');
+          subEl.textContent = 'Analytický přehled nad daty procesu (čtení vlastníkem probíhá mimo řídicí tok BPMN).';
+          container.innerHTML = renderBiReportTab();
+          break;
+        case 'audit':
+          titleEl.innerHTML = formatTopTitle('Auditní log & Centrální DB stav (REQ-NF-09)');
+          subEl.textContent = 'Kompletní historie kroků procesu, přechodů stavů a aktuální přehled entit Zásilka, Trasy a Reklamace.';
+          container.innerHTML = renderAuditTab();
+          break;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. TAB: PŘÍJEMCE ZÁSILKY (UC-01 + BoundaryEvent_User_Queued / MF_7)
+    // -----------------------------------------------------------------------
+    function renderRecipientTab(p) {
+      const canDecide = p.status === 'notified' && !p.decisionSubmitted && !p.tokenExpired;
+      const canTimeout = p.status === 'notified' && !p.decisionSubmitted;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-mono font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">form_decision • UC-01 • BoundaryEvent_User_Queued</span>
+                <h2 class="text-base font-bold text-slate-900 mt-1.5">Výzva po expiraci úložní doby v boxu ${escapeHtml(p.boxId)}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Zásilka <span class="mono font-semibold text-slate-700">${escapeHtml(p.trackingNumber)}</span> • ${escapeHtml(p.recipientLabel)} • cyklus #${p.storageTimerCycle || 1}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-slate-400 uppercase font-semibold">Počet prodloužení</div>
+                <div class="mono text-sm font-bold ${p.extensionCount >= 2 ? 'text-rose-600' : 'text-slate-800'}">${p.extensionCount} / 2 (max 2)</div>
+              </div>
+            </div>
+
+            ${
+              p.pickupQueuedNoticeSent
+                ? `
+              <div class="rounded-xl bg-orange-50 border border-orange-200 p-4 text-xs sm:text-sm text-orange-950 space-y-1">
+                <div class="font-semibold flex flex-wrap items-center gap-2">
+                  <span>BoundaryEvent_User_Queued / MF_7_PickupQueued (24h lhůta bez reakce uplynula)</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-orange-200/80 text-orange-950">odesláno: ${escapeHtml(p.pickupQueuedNoticeAt || '—')}</span>
+                </div>
+                <p class="text-xs text-orange-900/90 leading-relaxed">
+                  Uplynulo <strong>24 h bez reakce příjemce</strong> (<span class="mono">GW_IS_Reacted = Ne</span>). Zásilka byla zařazena ke svozu (<span class="mono">pending_pickup</span>) a příjemci byla doručena notifikace <strong>MF_7_PickupQueued</strong> (kanál: <span class="mono">${escapeHtml(p.pickupQueuedNoticeChannel || p.preferredChannel)}</span>) — zákaznická úloha <span class="mono">Task_User_Decide</span> je tím přerušena boundary událostí.
+                </p>
+              </div>
+            `
+                : ''
+            }
+
+            ${
+              p.notificationSent
+                ? `
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs sm:text-sm text-amber-950 space-y-1">
+                <div class="font-semibold flex items-center gap-2">
+                  <span>MF_1_NotifyUser (Přijata notifikace o expiraci — cyklus #${p.storageTimerCycle || 1})</span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-200/80 text-amber-900">kanál: ${escapeHtml(p.preferredChannel)}</span>
+                </div>
+                <p class="text-xs text-amber-900/90 leading-relaxed">
+                  Úložní doba 48 h ve výdejním boxu <strong>${escapeHtml(p.boxId)}</strong> uplynula a uživatelský PIN byl uzamčen. Odkaz s tokenem je platný v intervalu <strong>[0; 24 h)</strong> (v čase 24:00:00 již platí timeout a aktivuje se <span class="mono">BoundaryEvent_User_Queued / MF_7</span>).
+                </p>
+              </div>
+            `
+                : `
+              <div class="rounded-xl bg-slate-100 border border-slate-200 p-4 text-xs text-slate-700">
+                U této zásilky ještě nebyla odeslána výzva příjemci (stav: <span class="mono font-semibold">${escapeHtml(p.status)}</span>). Můžete ji nechat vypršet v záložce <strong>LMS &amp; TMS / DMN Engine</strong>.
+              </div>
+            `
+            }
+
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Zvolit další postup v Task_User_Decide (do 24 h od notifikace)</div>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded ${p.decisionSubmitted ? 'bg-amber-100 text-amber-900 font-semibold' : 'bg-slate-100 text-slate-600'}">
+                  decisionSubmitted: ${String(p.decisionSubmitted)}
+                </span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" ${!canDecide ? 'disabled' : ''} onclick="submitRecipientDecision('${p.parcelId}', 'extend')" class="group p-4 rounded-2xl border-2 border-blue-200 hover:border-blue-600 disabled:border-slate-200 bg-blue-50/40 hover:bg-blue-50 disabled:bg-slate-100/70 text-left transition active:scale-[0.99] disabled:cursor-not-allowed">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-blue-950 disabled:text-slate-500">Prodloužit úložní dobu</span>
+                    <span class="mono text-[11px] px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">decision: "extend"</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Mapuje se na <span class="mono">reakcePrijemce="Prodlouzit"</span>. Při <span class="mono">extensionCount &lt; 2</span> obnoví PIN a resetuje 48h časovač (<span class="mono">Catch_LMS_StorageTimer</span>); při <span class="mono">&gt;= 2</span> zařadí ke svozu.
+                  </p>
+                </button>
+
+                <button type="button" ${!canDecide ? 'disabled' : ''} onclick="submitRecipientDecision('${p.parcelId}', 'reject')" class="group p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-700 disabled:border-slate-200 bg-slate-50/60 hover:bg-slate-100 disabled:bg-slate-100/70 text-left transition active:scale-[0.99] disabled:cursor-not-allowed">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm text-slate-900">Nechat zásilku k odběru</span>
+                    <span class="mono text-[11px] px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold">decision: "reject"</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                    Mapuje se na <span class="mono">reakcePrijemce="Zamitnout"</span>. DMN pravidlo 3 určí <span class="mono">ZaraditKOdberu</span>, stav <span class="mono">pending_pickup</span> a odešle potvrzení MF_8.
+                  </p>
+                </button>
+              </div>
+              ${
+                !canDecide
+                  ? `<p class="text-[11px] text-slate-500">Standardní volba v <span class="mono">Task_User_Decide</span> je aktivní pouze u zásilek ve stavu <span class="mono">notified</span>, u nichž ještě neproběhlo rozhodnutí ani 24h timeout. Pro ověření chybových HTTP stavů použijte tlačítka níže.</p>`
+                  : ''
+              }
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Simulace 24h timeoutu (BoundaryEvent_User_Queued / MF_7) &amp; HTTP vrstvy (401 &rarr; 409 &rarr; 422)
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" ${!canTimeout ? 'disabled' : ''} onclick="simulate24hTimeout('${p.parcelId}')" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 disabled:bg-slate-100 disabled:text-slate-400 text-amber-950 text-xs font-semibold border border-amber-300 disabled:border-slate-200 transition">
+                  Uplynulo 24 h bez reakce příjemce (BoundaryEvent_User_Queued &rarr; BezReakce &rarr; MF_7)
+                </button>
+                <button type="button" onclick="toggleTokenExpiredForTest('${p.parcelId}')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-300 transition">
+                  ${p.tokenExpired ? 'Obnovit platnost tokenu (zrušit test 401)' : 'Test HTTP 401 (token vypršel >= 24:00:00)'}
+                </button>
+                <button type="button" onclick="triggerConflict409DirectTest('${p.parcelId}')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold border border-amber-300 transition">
+                  Test HTTP 409 (opakované odeslání rozhodnutí)
+                </button>
+                ${
+                  p.decisionSubmitted
+                    ? `<button type="button" onclick="clearConflict409Flag('${p.parcelId}')" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-600 text-xs font-medium border border-slate-200 transition">
+                        Vynulovat decisionSubmitted
+                      </button>`
+                    : ''
+                }
+                <button type="button" onclick="submitRecipientDecision('${p.parcelId}', 'invalid_payload_xyz')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-rose-700 text-xs font-semibold border border-rose-200 transition">
+                  Test HTTP 422 (neplatný formát vstupu)
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                Pořadí kontrol na HTTP vrstvě dle Ú5: <strong>1. HTTP 401</strong> (neplatný/vypršelý token &ge; 24:00:00), <strong>2. HTTP 409</strong> (rozhodnutí již bylo zaznamenáno v aktuálním cyklu), <strong>3. HTTP 422</strong> (neplatný formát vstupu; zásilka dál čeká na platnou volbu nebo timeout).
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Přijaté zprávy &amp; stav příjemce</h3>
+            <div class="space-y-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">Aktuální stav zásilky</div>
+                <div class="mono font-bold text-sm text-slate-900 mt-0.5">${escapeHtml(p.status)}</div>
+                <div class="text-slate-500 mt-1">Poslední reakce: <span class="mono font-semibold text-slate-700">${escapeHtml(p.recipientDecision || 'zatím žádná')}</span></div>
+                <div class="text-slate-500 mt-0.5">decisionSubmitted: <span class="mono font-semibold ${p.decisionSubmitted ? 'text-amber-800' : 'text-slate-700'}">${String(p.decisionSubmitted)}</span></div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">Poslední vyhodnocení DMN &amp; notifikace</div>
+                <div class="text-slate-700">Pravidlo: <strong class="mono">${p.lastDmnRule ? `Pravidlo ${p.lastDmnRule}` : '—'}</strong></div>
+                <div class="text-slate-700">Výstup <span class="mono">cilovaAkce</span>: <strong class="mono text-blue-700">${escapeHtml(p.lastDmnAction || '—')}</strong></div>
+                <div class="text-slate-700">MF_7 (zařazeno ke svozu): <strong class="mono">${p.pickupQueuedNoticeSent ? `ODESLÁNO (${escapeHtml(p.pickupQueuedNoticeAt || '')})` : 'NE'}</strong></div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <div class="text-slate-400 font-semibold uppercase text-[10px]">Stav PINu &amp; časovače v LMS</div>
+                <div class="text-slate-700">Aktuální PIN: <strong class="mono">${escapeHtml(p.pinCode)}</strong></div>
+                <div class="text-slate-700">48h časovač aktivní: <strong class="mono">${p.storageTimerActive ? `ANO (cyklus #${p.storageTimerCycle || 1})` : 'NE'}</strong></div>
+                <div class="text-slate-700">Token vypršel (401): <strong class="mono">${p.tokenExpired ? 'ANO' : 'NE'}</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. TAB: LMS & TMS / DMN ENGINE (REQ-F-01 až REQ-F-05 + REQ-NF-05)
+    // -----------------------------------------------------------------------
+    function renderLmsTmsTab(p) {
+      const canExpire48h = canTriggerStorageExpiration(p);
+      const pendingBatchHtml =
+        state.pendingWebhookBatch.length === 0
+          ? `<div class="text-xs text-slate-500">Fronta hodinové dávky je aktuálně prázdná (poslední běh dávky: <span class="mono">${escapeHtml(state.lastWebhookBatchRunAt)}</span>).</div>`
+          : `
+            <div class="space-y-1.5 text-xs">
+              ${state.pendingWebhookBatch
+                .map(
+                  (b) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                  <div>
+                    <span class="mono font-bold text-amber-950">${escapeHtml(b.eventId)}</span>
+                    <span class="mono text-slate-700 ml-1.5">${escapeHtml(b.parcelId)} (${escapeHtml(b.trackingNumber)})</span>
+                    <span class="text-slate-500 ml-1.5">• zařazeno ${escapeHtml(b.queuedAt)}</span>
+                  </div>
+                  <span class="mono text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-200/80 text-amber-900">Čeká na dávku &le; 1h</span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <span class="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">LMS &amp; TMS • REQ-F-01 až REQ-F-05, REQ-NF-05</span>
+              <h2 class="text-base font-bold text-slate-900 mt-1.5">Řízení úložné doby (48 h), webhook fallback, přístupy ke schránce a DMN</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Instance: <span class="mono font-semibold">${escapeHtml(p.parcelId)}</span> (${escapeHtml(p.trackingNumber)}) • <span class="mono">extensionCount = ${p.extensionCount}</span> (limit &lt; 2) • časovač 48h: <strong class="mono text-slate-800">${p.storageTimerActive ? `AKTIVNÍ (cyklus #${p.storageTimerCycle || 1})` : 'NEAKTIVNÍ'}</strong></p>
+            </div>
+
+            <!-- 1. Expirace 48h & DMN pojistka -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+              <div class="sm:col-span-5 p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold text-slate-900">1. Expirace 48h &rarr; Webhook &rarr; Výzva</div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Simuluje uplynutí 48h časovače (<span class="mono">Catch_LMS_StorageTimer</span>, včetně návratu po prodloužení přes <span class="mono">SF_Loop_Renewed</span>), uzamčení PINu (<span class="mono">Task_LMS_LockAndDetect</span>) a odeslání expirační události (<span class="mono">Task_LMS_SendWebhook</span>).
+                  </p>
+                </div>
+                <div class="space-y-1.5">
+                  <button type="button" ${!canExpire48h ? 'disabled' : ''} onclick="simulateStorageTimerExpired('${p.parcelId}')" class="w-full py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-semibold transition">
+                    Spustit expiraci 48h &amp; odeslat událost
+                  </button>
+                  <div class="text-[11px] ${canExpire48h ? 'text-emerald-700 font-medium' : 'text-slate-500'}">
+                    ${canExpire48h ? `48h časovač je připraven k expiraci (cyklus #${p.storageTimerCycle || 1}).` : 'Aktivní pouze ve stavu in_box nebo extended (48h časovač běží).'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-7 p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-3">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-bold text-slate-900">2. Interní pojistka DMN (Pravidlo 5)</div>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Ověří vnitřní pojistné pravidlo 5 (<span class="mono">reakcePrijemce="NeznamyStav"</span>) v <span class="mono">Task_IS_EvaluateDMN</span>: bezpečně vrací <span class="mono">ZaraditKOdberu</span> a zapisuje událost do auditního logu.
+                  </p>
+                </div>
+                <div class="space-y-1.5">
+                  <button type="button" onclick="runInternalFallbackDmn('${p.parcelId}')" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition">
+                    Ověřit DMN Pravidlo 5 ("NeznamyStav")
+                  </button>
+                  <div class="text-[11px] text-slate-500">
+                    Okamžitě otestuje pojistný výstup <span class="mono">ZaraditKOdberu</span> bez ohledu na aktuální stav zásilky.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Simulace výpadku REST webhooku -> Hodinový dávkový fallback (REQ-NF-05) -->
+            <div class="p-4 rounded-2xl border ${state.webhookOutageSimulated ? 'border-amber-300 bg-amber-50/50' : 'border-slate-200 bg-slate-50/60'} space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-900">REQ-NF-05 • Hodinový dávkový fallback</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-1">Simulace výpadku REST webhooku (max. prodleva přenosu expirace &le; 1 h)</h3>
+                </div>
+                <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg ${state.webhookOutageSimulated ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${state.webhookOutageSimulated ? 'VÝPADEK WEBHOOKU AKTIVNÍ' : 'REST WEBHOOK ONLINE'}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onclick="toggleWebhookOutageSimulation()"
+                  class="px-3.5 py-2 rounded-xl ${state.webhookOutageSimulated
+                    ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'
+                    : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200'} text-xs font-semibold transition"
+                >
+                  ${state.webhookOutageSimulated ? 'Vypnout simulaci výpadku webhooku' : 'Simulovat výpadek REST webhooku'}
+                </button>
+
+                <button
+                  type="button"
+                  onclick="runHourlyWebhookFallbackBatch()"
+                  class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition"
+                >
+                  Spustit hodinovou dávku nyní (${state.pendingWebhookBatch.length} ve frontě)
+                </button>
+              </div>
+              ${pendingBatchHtml}
+            </div>
+
+            <!-- 4. Ověření přístupu ke schránce -->
+            <div class="p-4 rounded-2xl border border-indigo-200/90 bg-indigo-50/40 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-indigo-100 text-indigo-900">REQ-F-04 • REQ-F-05 • REQ-NF-08</span>
+                  <h3 class="text-xs sm:text-sm font-bold text-slate-900 mt-1">Ověření přístupu ke schránce (Uživatelský PIN / Jednorázový kurýrský kód)</h3>
+                </div>
+                <div class="text-[11px] font-mono text-slate-600">
+                  PIN: <strong>${escapeHtml(p.pinCode)}</strong> • Kurýr kód: <strong>${escapeHtml(p.courierCode || 'nevydán')}</strong> (${p.courierCodeUsed ? 'použit' : 'nepoužit'})
+                </div>
+              </div>
+
+              <form onsubmit="handleBoxAccessVerification(event, '${p.parcelId}')" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+                <div>
+                  <label for="box-cred-type" class="block font-semibold text-slate-700 mb-1">Typ přístupového kódu</label>
+                  <select id="box-cred-type" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium">
+                    <option value="recipient_pin">Uživatelský PIN (příjemce)</option>
+                    <option value="courier_code">Jednorázový kurýrský kód</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="box-cred-input" class="block font-semibold text-slate-700 mb-1">Zadaný PIN / kód</label>
+                  <input id="box-cred-input" type="text" placeholder="${p.courierCode ? escapeHtml(p.courierCode) : 'např. 4829 nebo 774192'}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs mono" />
+                </div>
+                <div>
+                  <label for="box-sim-day" class="block font-semibold text-slate-700 mb-1">Simulovaný den svozu</label>
+                  <input id="box-sim-day" type="date" value="${p.courierCodeExpiry ? escapeHtml(String(p.courierCodeExpiry).slice(0, 10)) : '2026-12-18'}" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs mono" />
+                </div>
+                <div class="flex items-end">
+                  <button type="submit" class="w-full py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition">
+                    Ověřit kód u boxu
+                  </button>
+                </div>
+              </form>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Po expiraci (48 h) se uživatelský PIN uzamkne a při obnovení se atomicky zneplatní předchozí PIN. Jednorázový kurýrský kód (<span class="mono">useCount: 1</span>) platí do konce plánovaného dne svozu, po použití je zneplatněn a při odložení svozu vznikne nový kód až při dalším přidělení trasy.
+              </p>
+            </div>
+          </div>
+
+          <!-- Technické atributy entity Parcel -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Atributy entity Zásilka (Parcel)</h3>
+            <dl class="divide-y divide-slate-100 text-[11px] max-h-[620px] overflow-y-auto pr-1">
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">parcelId</dt><dd class="mono font-semibold text-right">${escapeHtml(p.parcelId)}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">trackingNumber</dt><dd class="mono font-semibold text-right">${escapeHtml(p.trackingNumber)}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">status</dt><dd class="mono font-semibold text-blue-700 text-right">${escapeHtml(p.status)}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">boxId</dt><dd class="mono font-semibold text-right">${escapeHtml(p.boxId)}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">recipientId</dt><dd class="mono font-semibold text-right">${escapeHtml(p.recipientId || '—')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">storageTimerActive</dt><dd class="mono font-semibold text-right">${String(p.storageTimerActive)} (#${p.storageTimerCycle || 1})</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">expirationTimestamp</dt><dd class="mono font-semibold text-right">${escapeHtml(p.expirationTimestamp || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">pinLockedAt</dt><dd class="mono font-semibold text-right">${escapeHtml(p.pinLockedAt || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">webhookSentAt</dt><dd class="mono font-semibold text-right">${escapeHtml(p.webhookSentAt || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">notificationSentAt</dt><dd class="mono font-semibold text-right">${escapeHtml(p.notificationSentAt || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">recipientDecision</dt><dd class="mono font-semibold text-right">${escapeHtml(p.recipientDecision || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">decisionTimestamp</dt><dd class="mono font-semibold text-right">${escapeHtml(p.decisionTimestamp || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">decisionSubmitted</dt><dd class="mono font-semibold text-right">${String(p.decisionSubmitted)}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">currentPinCode</dt><dd class="mono font-semibold text-right">${escapeHtml(p.currentPinCode || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">courierCode</dt><dd class="mono font-semibold text-right">${escapeHtml(p.courierCode || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">courierCodeExpiry</dt><dd class="mono font-semibold text-right">${escapeHtml(p.courierCodeExpiry || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">extensionCount</dt><dd class="mono font-semibold text-right">${p.extensionCount} / 2</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">depotId</dt><dd class="mono font-semibold text-right">${escapeHtml(p.depotId || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">redeliveryRequested</dt><dd class="mono font-semibold text-right">${String(p.redeliveryRequested)}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">createdAt</dt><dd class="mono font-semibold text-right">${escapeHtml(p.createdAt || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">updatedAt</dt><dd class="mono font-semibold text-right">${escapeHtml(p.updatedAt || 'null')}</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">weightKg</dt><dd class="mono font-semibold text-right">${p.weightKg} kg</dd></div>
+              <div class="py-1.5 flex justify-between gap-2"><dt class="text-slate-500">volumeCm3</dt><dd class="mono font-semibold text-right">${p.volumeCm3} cm³</dd></div>
+            </dl>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. TAB: OPERÁTOR LOGISTIKY (UC-02 & UC-04)
+    // -----------------------------------------------------------------------
+    function renderDispatcherTab(p) {
+      const canPlan = p.status === 'pending_pickup';
+      const canHandleNoCapacity = p.status === 'pending_pickup' && Boolean(p.awaitingReplan);
+      const vehicleOptions = VEHICLES.map((v) => {
+        const fits = p.weightKg <= v.maxWeightKg && p.volumeCm3 <= v.maxVolumeCm3;
+        return `<option value="${v.id}">${escapeHtml(v.name)} (${escapeHtml(v.plate)}) — max ${v.maxWeightKg} kg / ${v.maxVolumeCm3} cm³ ${fits ? '✓ OK' : '⚠ NESTAČÍ'}</option>`;
+      }).join('');
+
+      const claimsHtml =
+        state.claims.length === 0
+          ? `<div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-4 border border-slate-200/80">Zatím není evidována žádná škodní událost / reklamace. Vznikne po označení poškození (<span class="mono">condition="damaged"</span>) na depu v záložce <strong>Pracovník depa</strong>.</div>`
+          : state.claims
+              .map(
+                (c) => `
+              <div class="p-4 rounded-2xl border ${c.status === 'resolved' ? 'border-slate-200 bg-slate-50/60' : 'border-rose-200 bg-rose-50/40'} space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="mono text-xs font-bold text-slate-900">${escapeHtml(c.claimId)}</span>
+                    <span class="text-xs text-slate-500 ml-2">Zásilka: <strong class="mono text-slate-800">${escapeHtml(c.parcelId)}</strong> (${escapeHtml(c.trackingNumber)})</span>
+                  </div>
+                  <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full ${c.status === 'resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${escapeHtml(c.status)}</span>
+                </div>
+                <div class="text-xs text-slate-700 bg-white rounded-xl p-3 border border-slate-200/70">
+                  <strong>Popis poškození (form_log_damage):</strong> ${escapeHtml(c.description)}
+                </div>
+                ${
+                  c.status === 'resolved'
+                    ? `
+                  <div class="text-xs text-slate-700 space-y-1">
+                    <div><strong>Šetření (SubClaim_Investigate):</strong> ${escapeHtml(c.investigation)}</div>
+                    <div><strong>Způsob vyřízení (SubClaim_Resolve):</strong> <span class="mono font-semibold">${escapeHtml(c.resolution)}</span> (uzavřeno ${escapeHtml(c.resolvedAt)})</div>
+                  </div>
+                `
+                    : `
+                  <form onsubmit="resolveClaimAction(event, '${c.claimId}')" class="space-y-2.5 text-xs">
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Výsledek šetření odpovědnosti (SubClaim_Investigate)</label>
+                      <input id="inv-${c.claimId}" type="text" required placeholder="Např. Dohledán sken a předání z boxu, poškození vzniklo při manipulaci..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none" />
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-end gap-2.5">
+                      <div class="flex-1">
+                        <label class="block font-semibold text-slate-700 mb-1">Způsob vyřízení (SubClaim_Resolve)</label>
+                        <select id="res-${c.claimId}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium focus:border-indigo-500 focus:outline-none">
+                          <option value="refundace">Refundace</option>
+                          <option value="nahrada">Náhrada zásilky</option>
+                          <option value="zamitnuti">Zamítnutí (nelze prokázat odpovědnost)</option>
+                        </select>
+                      </div>
+                      <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shrink-0">
+                        Uzavřít reklamaci &amp; odeslat MF_6
+                      </button>
+                    </div>
+                  </form>
+                `
+                }
+              </div>
+            `
+              )
+              .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+              <div class="border-b border-slate-100 pb-3">
+                <span class="text-xs font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">Sub_Disp_PlanRoute • UC-02</span>
+                <h2 class="text-base font-bold text-slate-900 mt-1">Ověření expirací &amp; výpočet kapacity vozidla</h2>
+                <p class="text-xs text-slate-500">Vybraná zásilka: <span class="mono font-semibold">${escapeHtml(p.parcelId)}</span> (${p.weightKg} kg, ${p.volumeCm3} cm³, stav <span class="mono">${escapeHtml(p.status)}</span>)</p>
+              </div>
+
+              ${
+                p.awaitingReplan
+                  ? `
+                <div class="rounded-xl bg-rose-50 border border-rose-200 p-3.5 text-xs text-rose-950 font-medium">
+                  U zásilky <strong>${escapeHtml(p.parcelId)}</strong> byla detekována nedostatečná kapacita (<span class="mono">Boundary_Plan_NoCapacity</span>). Zvolte přeplánování (<span class="mono">preplanovano = true</span>) nebo zrušení svozu (<span class="mono">preplanovano = false</span>).
+                </div>
+              `
+                  : ''
+              }
+
+              ${
+                !canPlan
+                  ? `
+                <div class="rounded-xl bg-slate-100 border border-slate-200 p-3.5 text-xs text-slate-700">
+                  Zásilka <strong>${escapeHtml(p.parcelId)}</strong> není aktuálně ve stavu <span class="mono font-semibold">pending_pickup</span>. Vyberte zásilku ve stavu <span class="mono">pending_pickup</span> (např. <span class="mono">PCL-2026-003</span>) nebo ji do tohoto stavu převeďte.
+                </div>
+              `
+                  : ''
+              }
+
+              <div class="space-y-3 text-xs">
+                <div>
+                  <label for="plan-vehicle" class="block font-semibold text-slate-700 mb-1">Výběr vozidla pro výpočet vytížení (SubDisp_CalcCap)</label>
+                  <select id="plan-vehicle" ${!canPlan ? 'disabled' : ''} class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium disabled:bg-slate-100">
+                    ${vehicleOptions}
+                  </select>
+                </div>
+                <div>
+                  <label for="plan-date" class="block font-semibold text-slate-700 mb-1">Plánované datum svozu</label>
+                  <input id="plan-date" type="date" value="2026-12-18" ${!canPlan ? 'disabled' : ''} class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs mono disabled:bg-slate-100" />
+                </div>
+                <button type="button" ${!canPlan ? 'disabled' : ''} onclick="planRouteForParcel('${p.parcelId}', document.getElementById('plan-vehicle').value, document.getElementById('plan-date').value)" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white font-semibold transition">
+                  Ověřit kapacitu &amp; vytvořit svozový úkol (vydá kód v LMS)
+                </button>
+              </div>
+
+              <div class="pt-4 border-t border-slate-100 space-y-2.5 text-xs">
+                <div class="font-bold text-slate-800">Přeplánování při nedostatečné kapacitě (Task_Disp_HandleNoCapacity)</div>
+                <p class="text-slate-500">
+                  Aktivní pouze po selhání kapacity v <span class="mono">Sub_Disp_PlanRoute</span> (<span class="mono">Boundary_Plan_NoCapacity</span>) u zásilky ve stavu <span class="mono">pending_pickup</span>:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Náhradní vozidlo</label>
+                    <select id="replan-vehicle" ${!canHandleNoCapacity ? 'disabled' : ''} class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs disabled:bg-slate-100">
+                      <option value="VEH-02">Dodávka L3H2 (1450 kg / 14M cm³)</option>
+                      <option value="VEH-01">Dodávka L2H2 (1200 kg / 11M cm³)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Náhradní datum</label>
+                    <input id="replan-date" type="date" value="2026-12-19" ${!canHandleNoCapacity ? 'disabled' : ''} class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs mono disabled:bg-slate-100" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <button type="button" ${!canHandleNoCapacity ? 'disabled' : ''} onclick="handleNoCapacityDecision('${p.parcelId}', true, document.getElementById('replan-vehicle').value, document.getElementById('replan-date').value)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-semibold">
+                    Přeplánovat (preplanovano = true)
+                  </button>
+                  <button type="button" ${!canHandleNoCapacity ? 'disabled' : ''} onclick="handleNoCapacityDecision('${p.parcelId}', false, null, null)" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white font-semibold">
+                    Zrušit svoz (preplanovano = false &rarr; cancelled)
+                  </button>
+                </div>
+                ${
+                  !canHandleNoCapacity
+                    ? `<p class="text-[11px] text-slate-500">Tlačítka se aktivují až poté, co při plánování trasy u zásilky ve stavu <span class="mono">pending_pickup</span> nedojde ke kapacitě vozidla.</p>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+              <div class="border-b border-slate-100 pb-3">
+                <span class="text-xs font-mono font-semibold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">Sub_Disp_ResolveClaim • UC-04</span>
+                <h2 class="text-base font-bold text-slate-900 mt-1">Šetření a vyřízení reklamací poškozených zásilek</h2>
+                <p class="text-xs text-slate-500">Uzavření reklamace nastaví <span class="mono">claim_resolved</span> a odešle zprávu <span class="mono">MF_6_ClaimResolved</span>.</p>
+              </div>
+              <div class="space-y-3 max-h-[460px] overflow-y-auto pr-1">
+                ${claimsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. TAB: KURÝR V TERÉNU (UC-02)
+    // -----------------------------------------------------------------------
+    function renderCourierTab(p) {
+      const hasAssignedTask = Boolean(p.courierCode);
+      const canConfirmCapacity = hasAssignedTask && p.courierTaskAccepted && !p.courierCodeUsed && p.status === 'pending_pickup';
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+            <div class="border-b border-slate-100 pb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Lane_Courier • UC-02</span>
+                <h2 class="text-base font-bold text-slate-900 mt-1">Mobilní terminál kurýra — svoz z boxu ${escapeHtml(p.boxId)}</h2>
+                <p class="text-xs text-slate-500">Zásilka <span class="mono font-semibold">${escapeHtml(p.trackingNumber)}</span> • Trasa: <span class="mono font-semibold">${escapeHtml(p.routeId || 'nepřiřazena')}</span></p>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                Kód pro kurýra: <strong class="mono text-slate-900">${escapeHtml(p.courierCode || 'nevydán')}</strong>
+              </div>
+            </div>
+
+            ${
+              !hasAssignedTask
+                ? `
+              <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-950 leading-relaxed">
+                Pro zásilku <strong>${escapeHtml(p.parcelId)}</strong> (stav <span class="mono">${escapeHtml(p.status)}</span>) aktuálně není vydán platný jednorázový kurýrský kód. Nejprve naplánujte svozovou trasu v záložce <strong>Operátor logistiky</strong> (<span class="mono">Sub_Disp_PlanRoute &rarr; Task_LMS_GenerateCourierCode</span>).
+              </div>
+            `
+                : `
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="text-xs">
+                  <div class="font-bold text-slate-900">1. Převzetí úkolu v aplikaci (Task_Cour_AcceptTask)</div>
+                  <div class="text-slate-600 mt-0.5">Stav převzetí: <strong class="mono">${p.courierTaskAccepted ? 'PŘEVZATO' : 'ČEKÁ NA PŘEVZETÍ'}</strong></div>
+                </div>
+                <button type="button" ${p.courierTaskAccepted || p.status !== 'pending_pickup' ? 'disabled' : ''} onclick="courierAcceptTask('${p.parcelId}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white text-xs font-semibold shrink-0">
+                  Převzít úkol (1. tapnutí)
+                </button>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+                <div class="text-xs">
+                  <div class="font-bold text-slate-900">2. Fyzické ověření kapacity u boxu (Task_Cour_ConfirmCapacity)</div>
+                  <p class="text-slate-600 mt-0.5 leading-relaxed">
+                    Kurýr fyzicky ověří, zda se zásilka (<span class="mono">${p.weightKg} kg</span>, <span class="mono">${p.volumeCm3} cm³</span>) vejde do vozu (<span class="mono">kapacitaPotvrzena</span>).
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                  <button type="button" ${!canConfirmCapacity ? 'disabled' : ''} onclick="courierConfirmCapacity('${p.parcelId}', true)" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white text-xs font-semibold">
+                    Ano — kapacita potvrzena &rarr; Vyjmout, skenovat &amp; odvézt na depo
+                  </button>
+                  <button type="button" ${!canConfirmCapacity ? 'disabled' : ''} onclick="courierConfirmCapacity('${p.parcelId}', false)" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 text-white text-xs font-semibold">
+                    Ne — nevejde se &rarr; Stornovat a odložit na další den
+                  </button>
+                </div>
+              </div>
+            `
+            }
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-slate-900">Pravidla kroku kurýra (REQ-F-05)</h3>
+            <ul class="space-y-2 text-slate-600 list-disc pl-4 leading-relaxed">
+              <li>Jednorázový kód (<span class="mono">useCount: 1</span>) platí do konce plánovaného dne svozu a po odběru je zneplatněn.</li>
+              <li>Při <span class="mono">kapacitaPotvrzena = true</span> proběhne <span class="mono">Task_Cour_OpenAndExtract</span>, <span class="mono">Task_Cour_ScanPickup</span> a <span class="mono">Task_Cour_Transport</span> &rarr; stav <span class="mono">in_transit</span>.</li>
+              <li>Při <span class="mono">kapacitaPotvrzena = false</span> proběhne <span class="mono">Task_Cour_CancelTask &rarr; Catch_Cour_NextDay</span> &rarr; zásilka se vrací do <span class="mono">Task_Disp_ReviewList</span> bez předčasného vydání nového kódu.</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. TAB: PRACOVNÍK DEPA (UC-03)
+    // -----------------------------------------------------------------------
+    function renderDepotTab(p) {
+      const canReceive = p.status === 'in_transit' || p.status === 'at_depot' || p.status === 'pending_pickup';
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-5">
+            <div class="border-b border-slate-100 pb-4">
+              <span class="text-xs font-mono font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">Sub_Depot_Scan • UC-03</span>
+              <h2 class="text-base font-bold text-slate-900 mt-1">Individuální příjem a kontrola stavu zásilky na depu</h2>
+              <p class="text-xs text-slate-500">Zásilka: <span class="mono font-semibold">${escapeHtml(p.parcelId)}</span> • Doporučený kód: <span class="mono font-semibold">${escapeHtml(p.trackingNumber)}</span> • Stav: <span class="mono font-semibold">${escapeHtml(p.status)}</span></p>
+            </div>
+
+            <form onsubmit="handleDepotScanAndConfirm(event, '${p.parcelId}')" class="space-y-4 text-xs">
+              <div>
+                <label for="depot-scan-code" class="block font-semibold text-slate-700 mb-1">
+                  1. Naskenovat kód zásilky / ručně zadat trackingNumber (SubTask_Scan / form_scan_parcel)
+                </label>
+                <div class="flex gap-2">
+                  <input id="depot-scan-code" type="text" value="${escapeHtml(p.trackingNumber)}" class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs mono focus:border-purple-500 focus:outline-none" />
+                  <button type="button" onclick="document.getElementById('depot-scan-code').value='ERR'" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium">
+                    Test nečitelný kód (A1)
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="depot-condition" class="block font-semibold text-slate-700 mb-1">
+                    2. Fyzický stav zásilky (condition — form_confirm_condition)
+                  </label>
+                  <select id="depot-condition" onchange="toggleDepotDamageField()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium">
+                    <option value="ok">ok — Zásilka je fyzicky v pořádku (SubEnd_OK)</option>
+                    <option value="damaged">damaged — Zjištěno poškození (SubEnd_Damaged &rarr; Reklamace)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="depot-redelivery" class="block font-semibold text-slate-700 mb-1">
+                    3. Požadavek na znovudoručení (redeliveryRequested)
+                  </label>
+                  <select id="depot-redelivery" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium">
+                    <option value="true" ${p.redeliveryRequested ? 'selected' : ''}>Ano (true) — GW_Depot_NextStep &rarr; Znovudoručení (MF_4)</option>
+                    <option value="false" ${!p.redeliveryRequested ? 'selected' : ''}>Ne (false) — GW_Depot_NextStep &rarr; Vrácení odesílateli (MF_5)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="depot-damage-box" class="hidden">
+                <label for="depot-damage-desc" class="block font-semibold text-rose-800 mb-1">
+                  Popis poškození pro škodní protokol (form_log_damage — povinné při condition="damaged")
+                </label>
+                <textarea id="depot-damage-desc" rows="2" placeholder="Popište fyzické poškození zásilky..." class="w-full rounded-xl border border-rose-300 bg-rose-50/40 px-3 py-2 text-xs focus:border-rose-500 focus:outline-none"></textarea>
+              </div>
+
+              <button type="submit" ${!canReceive ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:bg-slate-300 text-white font-semibold transition">
+                Zapsat příjem do DB &amp; vyhodnotit další krok (SubTask_UpdateDB)
+              </button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-3 text-xs">
+            <h3 class="text-sm font-bold text-slate-900">Větvení na depu (SubGW_Damaged &amp; GW_Depot_NextStep)</h3>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+              <div class="font-semibold text-slate-800">Větev condition = "ok"</div>
+              <p class="text-slate-600">Zásilka jde do <span class="mono">SubEnd_OK</span> &rarr; <span class="mono">GW_Depot_NextStep</span>:</p>
+              <p class="text-slate-600">• <span class="mono">redeliveryRequested = true</span> &rarr; <span class="mono">redelivery</span> (MF_4)</p>
+              <p class="text-slate-600">• <span class="mono">redeliveryRequested = false</span> &rarr; <span class="mono">returned</span> (MF_5)</p>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-1.5">
+              <div class="font-semibold text-rose-900">Větev condition = "damaged"</div>
+              <p class="text-rose-900/90">Aktivuje <span class="mono">SubEnd_Damaged &rarr; Boundary_Depot_Damage &rarr; Task_Depot_LogClaim</span>, nastaví <span class="mono">claim_open</span> a předá operátorovi (<span class="mono">Sub_Disp_ResolveClaim</span>).</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDepotDamageField() {
+      const sel = document.getElementById('depot-condition');
+      const box = document.getElementById('depot-damage-box');
+      if (!sel || !box) return;
+      if (sel.value === 'damaged') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. TAB: DMN TABULKA & SCÉNÁŘE OVĚŘENÍ
+    // -----------------------------------------------------------------------
+    function renderDmnScenariosTab(p) {
+      const rowsHtml = DMN_RULES.map((r) => {
+        const isMatched = p.lastDmnRule === r.ruleNo;
+        return `
+          <tr class="${isMatched ? 'bg-blue-50/90' : 'hover:bg-slate-50/70'}">
+            <td class="px-3 py-2.5 mono font-bold text-slate-900">${r.ruleNo} ${isMatched ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-blue-600 text-white">AKTIVNÍ</span>' : ''}</td>
+            <td class="px-3 py-2.5 mono text-xs text-slate-800">${escapeHtml(r.reakcePrijemce)}</td>
+            <td class="px-3 py-2.5 mono text-xs text-slate-800">${escapeHtml(r.extensionCountCond)}</td>
+            <td class="px-3 py-2.5 mono text-xs font-semibold ${r.cilovaAkce === 'ObnovitPIN' ? 'text-emerald-700' : 'text-amber-800'}">${escapeHtml(r.cilovaAkce)}</td>
+            <td class="px-3 py-2.5 text-xs text-slate-600">${escapeHtml(r.description)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+            <div>
+              <span class="text-xs font-mono font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-md">Ověření Ú6 • Scénáře pro vybranou zásilku (${escapeHtml(p.parcelId)})</span>
+              <h2 class="text-base font-bold text-slate-900 mt-1">Spustitelné testovací scénáře (Happy Path &amp; Výjimky)</h2>
+              <p class="text-xs text-slate-500">Každý scénář provede reálnou stavovou změnu nad vybranou zásilkou a zapíše kroky do auditního logu.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 text-xs">
+              <button type="button" onclick="runScenarioPreset('happy_extend')" class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-left transition">
+                <div class="font-bold text-emerald-950">Happy Path: Prodloužení + návrat do 48h časovače</div>
+                <p class="text-slate-600 mt-1">Prodlouží lhůtu (<span class="mono">ObnovitPIN</span>, nový PIN, MF_3), vrátí se přes <span class="mono">SF_Loop_Renewed</span> do <span class="mono">Catch_LMS_StorageTimer</span> a nasimuluje uplynutí nových 48 h &rarr; nová výzva.</p>
+              </button>
+
+              <button type="button" onclick="runScenarioPreset('exc_limit_2')" class="p-4 rounded-2xl border border-amber-200 bg-amber-50/50 hover:bg-amber-50 text-left transition">
+                <div class="font-bold text-amber-950">Výjimka: Vyčerpán limit prodloužení (&ge; 2)</div>
+                <p class="text-slate-600 mt-1">Nastaví <span class="mono">extensionCount=2</span>, příjemce volí <span class="mono">extend</span> &rarr; DMN Pravidlo 2 (<span class="mono">ZaraditKOdberu</span>, MF_8).</p>
+              </button>
+
+              <button type="button" onclick="runScenarioPreset('exc_timeout_24h')" class="p-4 rounded-2xl border border-orange-200 bg-orange-50/50 hover:bg-orange-50 text-left transition">
+                <div class="font-bold text-orange-950">Výjimka: 24h timeout bez reakce</div>
+                <p class="text-slate-600 mt-1">Aktivuje <span class="mono">Catch_IS_Timeout</span> &rarr; <span class="mono">BezReakce</span> &rarr; DMN Pravidlo 4 (<span class="mono">ZaraditKOdberu</span>, <span class="mono">BoundaryEvent_User_Queued / MF_7</span>).</p>
+              </button>
+
+              <button type="button" onclick="runScenarioPreset('exc_capacity_fail')" class="p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 hover:bg-indigo-50 text-left transition">
+                <div class="font-bold text-indigo-950">Výjimka: Nedostatečná kapacita vozu</div>
+                <p class="text-slate-600 mt-1">Zatíží zásilku nad kapacitu vozidla VEH-01 &rarr; <span class="mono">Boundary_Plan_NoCapacity</span> &rarr; <span class="mono">Task_Disp_HandleNoCapacity</span>.</p>
+              </button>
+
+              <button type="button" onclick="runScenarioPreset('exc_damage_claim')" class="p-4 rounded-2xl border border-rose-200 bg-rose-50/50 hover:bg-rose-50 text-left transition">
+                <div class="font-bold text-rose-950">Výjimka: Poškození zásilky na depu</div>
+                <p class="text-slate-600 mt-1">Připraví formulář depa pro <span class="mono">condition="damaged"</span> &rarr; <span class="mono">claim_open</span> &rarr; <span class="mono">Sub_Disp_ResolveClaim</span>.</p>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">DMN tabulka: <span class="mono text-blue-700">UrcitZpusobVyporadaniExpirace</span></h3>
+                <p class="text-xs text-slate-500">Hit Policy: <strong class="mono">FIRST</strong> • Vstupy: <span class="mono">reakcePrijemce</span>, <span class="mono">extensionCount</span> (max povolený počet prodloužení: 2) • Výstup: <span class="mono">cilovaAkce</span></p>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-2.5">Pravidlo</th>
+                    <th class="px-3 py-2.5">Vstup 1: reakcePrijemce</th>
+                    <th class="px-3 py-2.5">Vstup 2: extensionCount</th>
+                    <th class="px-3 py-2.5">Výstup: cilovaAkce</th>
+                    <th class="px-3 py-2.5">Popis / vazba na BPMN</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rowsHtml}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. TAB: BI PŘEHLED REVERZNÍ LOGISTIKY (DataObj_BIReport / REQ-F-09)
+    // -----------------------------------------------------------------------
+    function renderBiReportTab() {
+      const m = computeBiMetrics();
+      const statusBarsHtml = m.byStatus
+        .map((item) => {
+          const pct = m.totalParcels > 0 ? Math.round((item.count / m.totalParcels) * 100) : 0;
+          return `
+            <div class="space-y-1 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-medium text-slate-700">${escapeHtml(item.label)}</span>
+                <span class="mono font-semibold text-slate-900">${item.count} (${pct}%)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full bg-cyan-600" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-xs font-mono font-semibold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded-md">DataObj_BIReport • REQ-F-09</span>
+                <h2 class="text-base font-bold text-slate-900 mt-1">BI Přehled reverzní logistiky</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Aktualizace dat: <strong class="mono text-slate-700">${escapeHtml(state.biLastRefreshedAt)}</strong> (max. interval aktualizace &le; 1 h)
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="refreshBiSnapshot()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+                  Přepočítat metriky
+                </button>
+                <button type="button" onclick="exportBiReport('csv')" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold">
+                  Export CSV
+                </button>
+                <button type="button" onclick="exportBiReport('txt')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold">
+                  Export reportu (PDF/TXT)
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-cyan-50/70 border border-cyan-200/80 p-3.5 text-xs text-cyan-950 leading-relaxed">
+              <strong>Poznámka k TO-BE modelu:</strong> Čtení reportu vlastníkem probíhá <strong>mimo tento procesní model</strong> — samotné prohlížení reportu není aktivitou v řídicím toku BPMN, jde o analytický přehled nad daty procesu navázaný na <span class="mono">Sub_Disp_PlanRoute</span> a <span class="mono">DataObj_BIReport</span> (REQ-F-09).
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Podíl stornovaných / odložených svozů</div>
+                <div class="mono text-2xl font-bold text-slate-900 mt-1">${m.cancelledOrDelayedSharePct}%</div>
+                <div class="text-xs text-slate-500 mt-1">Zrušeno: <span class="mono font-semibold">${m.cancelledCount}</span> • Odloženo / ve frontě: <span class="mono font-semibold">${m.delayedCount}</span> / ${m.totalParcels}</div>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Průměrná doba blokace PINu</div>
+                <div class="mono text-2xl font-bold text-slate-900 mt-1">${m.avgLockHours}</div>
+                <div class="text-xs text-slate-500 mt-1">
+                  Z časových značek <span class="mono">pinLockedAt / decisionTimestamp / createdAt</span> (vzorek: <span class="mono font-semibold">${m.avgLockSampleCount}</span>${m.avgLockApproximate ? ', částečný odhad' : ''})
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Počet reklamací</div>
+                <div class="mono text-2xl font-bold text-slate-900 mt-1">${m.claimsCount}</div>
+                <div class="text-xs text-slate-500 mt-1">Aktuálně otevřených: <span class="mono font-semibold text-rose-700">${m.openClaimsCount}</span></div>
+              </div>
+
+              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sledované instance zásilek</div>
+                <div class="mono text-2xl font-bold text-slate-900 mt-1">${m.totalParcels}</div>
+                <div class="text-xs text-slate-500 mt-1">Naplánovaných tras: <span class="mono font-semibold">${state.routes.length}</span></div>
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Rozložení zásilek podle aktuálního stavu</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${statusBarsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. TAB: AUDITNÍ LOG & CENTRÁLNÍ DB STAV
+    // -----------------------------------------------------------------------
+    function renderAuditTab() {
+      const parcelsTable = state.parcels
+        .map((p) => {
+          const st = STATUS_META[p.status] || { label: p.status, classes: 'bg-slate-100 text-slate-800' };
+          return `
+            <tr class="hover:bg-slate-50/70 text-xs">
+              <td class="px-3 py-2.5 mono font-semibold text-blue-700"><button type="button" onclick="selectParcel('${p.parcelId}')" class="underline hover:text-blue-900">${escapeHtml(p.parcelId)}</button></td>
+              <td class="px-3 py-2.5 mono">${escapeHtml(p.trackingNumber)}</td>
+              <td class="px-3 py-2.5"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.classes}">${escapeHtml(p.status)}</span></td>
+              <td class="px-3 py-2.5 mono">${p.extensionCount}/2</td>
+              <td class="px-3 py-2.5 mono">${escapeHtml(p.recipientDecision || '—')}</td>
+              <td class="px-3 py-2.5 mono">${escapeHtml(p.routeId || '—')}</td>
+              <td class="px-3 py-2.5 mono">${escapeHtml(p.courierCode || '—')}</td>
+              <td class="px-3 py-2.5 mono">${String(p.redeliveryRequested)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      const auditRows = state.auditLog
+        .map(
+          (a) => `
+          <tr class="hover:bg-slate-50/70 text-xs">
+            <td class="px-3 py-2.5 mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(a.timestamp)}</td>
+            <td class="px-3 py-2.5 mono text-[11px] font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(a.userId)}</td>
+            <td class="px-3 py-2.5 mono text-[11px] font-semibold text-blue-700 whitespace-nowrap">${escapeHtml(a.parcelId)}</td>
+            <td class="px-3 py-2.5 text-slate-700">${escapeHtml(a.action)}</td>
+            <td class="px-3 py-2.5 mono text-[11px] text-slate-500">${escapeHtml(a.bpmnRef)}</td>
+            <td class="px-3 py-2.5 mono text-[11px] font-medium text-slate-800 whitespace-nowrap">${escapeHtml(a.statusChange)}</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      return `
+        <div class="space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200">
+              <h2 class="text-base font-bold text-slate-900">Centrální TMS &amp; WMS Databáze — Entity Zásilka (Parcel)</h2>
+              <p class="text-xs text-slate-500">Kliknutím na <span class="mono">parcelId</span> vyberete zásilku jako aktivní.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-2.5">parcelId</th>
+                    <th class="px-3 py-2.5">trackingNumber</th>
+                    <th class="px-3 py-2.5">status</th>
+                    <th class="px-3 py-2.5">extensionCount</th>
+                    <th class="px-3 py-2.5">recipientDecision</th>
+                    <th class="px-3 py-2.5">routeId</th>
+                    <th class="px-3 py-2.5">courierCode</th>
+                    <th class="px-3 py-2.5">redeliveryReq</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${parcelsTable}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Kompletní auditní log (REQ-NF-09)</h2>
+                <p class="text-xs text-slate-500">Obsahuje časovou značku, aktéra/systém, <span class="mono">parcelId</span>, akci, vazbu na BPMN/DMN a změnu stavu.</p>
+              </div>
+              <span class="mono text-xs font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">${state.auditLog.length} záznamů</span>
+            </div>
+            <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-slate-50 z-10">
+                  <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="px-3 py-2.5">timestamp</th>
+                    <th class="px-3 py-2.5">userId</th>
+                    <th class="px-3 py-2.5">parcelId</th>
+                    <th class="px-3 py-2.5">akce</th>
+                    <th class="px-3 py-2.5">BPMN / DMN</th>
+                    <th class="px-3 py-2.5">změna stavu</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${auditRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
